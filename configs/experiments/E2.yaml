@@ -1,0 +1,8 @@
+id: E2
+modelo: qwen3.5-4b
+modo: nothink
+estrategia: one-shot
+k: 1
+lora: false
+splits: [valid, test1]
+responde_a: [P1]

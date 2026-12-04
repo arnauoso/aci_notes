@@ -1,0 +1,9 @@
+# E6: el modelo pequeño con el adaptador LoRA (se entrena en la fase F5).
+id: E6
+modelo: qwen3.5-4b
+modo: nothink
+estrategia: zero-shot
+k: 0
+lora: true
+splits: [valid, test1]
+responde_a: [P4]

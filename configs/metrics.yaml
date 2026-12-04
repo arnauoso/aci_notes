@@ -1,0 +1,136 @@
+# Métricas (sección 7). Cada métrica es un módulo de src/acinotes/metrics/.
+# Añadir una métrica nueva = escribir su módulo y añadir aquí una entrada, sin tocar nada más.
+#
+# Campos:
+#   modulo     módulo de Python que la implementa
+#   version    va en el nombre de los ficheros de resultados (rouge-v1.json). Cambiarla si
+#              cambian sus opciones o su modelo: así nunca se mezclan resultados distintos.
+#   activa     si se calcula por defecto
+#   por_bloque además de la nota completa, calcularla en cada bloque (sección 9.4)
+#   opciones   lo que necesita el módulo
+
+metricas:
+
+  rouge:
+    modulo: acinotes.metrics.rouge
+    version: v1
+    activa: true
+    por_bloque: true
+    opciones:
+      tipos: [rouge1, rouge2, rougeL, rougeLsum]
+      use_stemmer: true          # sección 7.2
+      split_summaries: true      # rougeLsum parte en frases con nltk (necesita punkt_tab)
+
+  # ROUGE con los mismos ajustes que el script oficial de ACI-Bench (evaluation/evaluate_fullnote.py,
+  # que usa la librería `evaluate` con sus valores por defecto): sin raíces de palabras y con las
+  # frases de rougeLsum partidas por saltos de línea. Solo sirve para comprobar que nuestro código
+  # reproduce lo publicado (aceptación de F3); los resultados del proyecto usan `rouge` (sección 7.2).
+  rouge_oficial:
+    modulo: acinotes.metrics.rouge     # el mismo módulo; solo cambian las opciones
+    version: v1
+    activa: false
+    por_bloque: false
+    opciones:
+      tipos: [rouge1, rouge2, rougeL, rougeLsum]
+      use_stemmer: false
+      split_summaries: false
+
+  bertscore:
+    modulo: acinotes.metrics.bertscore
+    version: v1
+    activa: true
+    por_bloque: true
+    opciones:
+      modelo: allenai/longformer-large-4096   # el de por defecto corta a 512 tokens (7.2)
+      num_layers: 14
+      max_tokens: 4096
+      # Notas de 1 en 1, para ahorrar memoria (se pasa a BERTScorer.score(), que si no usa 64).
+      # El tamaño del lote no cambia los resultados.
+      lote: 1
+      # Con transformers 5, Longformer trata todas las palabras como "globales" (atención
+      # completa): resultados incorrectos y falta de memoria (visto en Colab, 2026-12-03).
+      # La métrica se niega a calcular si la versión principal de transformers es >= este número.
+      requiere_transformers_menor_que: 5
+
+  bleurt:
+    modulo: acinotes.metrics.bleurt
+    version: v1
+    activa: true
+    por_bloque: true               # solo admite ~512 tokens: por eso también por bloque (7.2)
+    opciones:
+      modelo: Elron/bleurt-base-512
+      max_tokens: 512
+      lote: 8
+
+  length:
+    modulo: acinotes.metrics.length
+    version: v1
+    activa: true
+    por_bloque: true
+    opciones: {}
+
+  # --- Métricas con juez (fase F4). Cuestan dinero y necesitan Google Cloud: por eso
+  # --- están desactivadas por defecto y se piden por su nombre. Textos: judge_prompts.yaml.
+
+  geval:
+    modulo: acinotes.metrics.geval
+    version: v1
+    activa: false
+    por_bloque: false              # se evalúa la nota completa
+    opciones:
+      tarea_juez: geval            # qué juez usar (judges.yaml > usos)
+      criterios: [consistencia, completitud, negaciones, estructura, coherencia]
+      # Pasos de evaluación (auto-CoT): se generan una vez y se guardan aquí; nunca se sobrescriben.
+      fichero_pasos: data/geval_pasos__geval-v1.json
+      masa_minima: 0.5             # por debajo, la puntuación no es fiable y se descarta (7.3)
+      max_tokens_respuesta: 8      # "Score: X" ocupa pocos tokens
+      max_tokens_pasos: 1024
+      paralelo: 4                  # notas evaluadas a la vez (llamadas simultáneas a la API)
+      importe_maximo: 5.0          # USD por ejecución de esta métrica; se detiene si se supera
+
+  entities:
+    modulo: acinotes.metrics.entities
+    version: v1
+    activa: false
+    por_bloque: false
+    opciones:
+      tarea_juez: entidades
+      cobertura_dialogo: false     # opcional en 7.4 (E_dial frente a la nota generada)
+      reintentos_json: 3
+      max_tokens_json: 8192
+      paralelo: 4
+      importe_maximo: 5.0
+
+  # Métrica de dominio (7.5): las mismas entidades, ponderadas por la gravedad de cada error.
+  # Reutiliza las llamadas de `entities` a través de la caché: si se calcula después de
+  # `entities`, no hace llamadas nuevas.
+  entities_weighted:
+    modulo: acinotes.metrics.entities_weighted
+    version: v1
+    activa: false
+    por_bloque: false
+    opciones:
+      tarea_juez: entidades
+      cobertura_dialogo: false
+      reintentos_json: 3
+      max_tokens_json: 8192
+      paralelo: 4
+      importe_maximo: 5.0
+      pesos: {leve: 1, grave: 3}                  # fijados antes de ver resultados (7.5)
+      pesos_sensibilidad: {leve: 1, grave: 5}     # análisis de sensibilidad (7.5)
+
+# Resumen de cada métrica: media con intervalo de confianza por bootstrap (sección 3).
+resumen:
+  bootstrap_repeticiones: 1000
+  confianza: 0.95
+  semilla: 42
+
+# Comprobación de aceptación de F3: nuestras métricas sobre las predicciones publicadas
+# de ACI-Bench frente a su tabla publicada (ver configs/project.yaml > referencias_publicadas).
+# Se comprueba con `metrica_rouge` (los ajustes del script oficial): debe quedar a menos de
+# `tolerancia_rouge` puntos (escala 0-100). El `rouge` de la guía, si está calculado, se
+# muestra solo como información: sale más alto por sus ajustes (raíces de palabras y
+# frases partidas con nltk). BERTScore y BLEURT usan otros modelos: solo se informa.
+comprobacion_publicada:
+  metrica_rouge: rouge_oficial
+  tolerancia_rouge: 0.5

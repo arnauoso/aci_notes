@@ -1,0 +1,8 @@
+id: E9
+modelo: gemini-pro
+modo: default
+estrategia: few-shot
+k: 3
+lora: false
+splits: [valid, test1]
+responde_a: [P1, P2]

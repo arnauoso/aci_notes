@@ -1,0 +1,41 @@
+# Precios para calcular el coste (sección 8). Cada precio lleva fecha y fuente.
+# null = todavía sin precio; el cálculo de coste deja el coste en null en lugar de inventarlo.
+
+moneda: USD
+
+# Precio por millón de tokens, por alias de models.yaml / judges.yaml.
+# Si existe `umbral_contexto_largo`, por encima de esos tokens de entrada se usan
+# los precios "_largo" para toda la llamada.
+# Los tokens de razonamiento se cobran como salida.
+api:
+  gemini-pro:
+    entrada_por_millon: 2.00
+    salida_por_millon: 12.00
+    umbral_contexto_largo: 200000
+    entrada_por_millon_largo: 4.00
+    salida_por_millon_largo: 18.00
+    fecha: 2026-12-02
+    fuente: "https://cloud.google.com/vertex-ai/generative-ai/pricing (Gemini 3.1 Pro Preview, Standard, región global; la salida incluye el razonamiento)"
+  # Jueces: precios únicos, sin tramo de contexto largo.
+  deepseek-v4.1-flash:
+    entrada_por_millon: 0.30
+    salida_por_millon: 1.20
+    fecha: 2026-12-02
+    fuente: "https://cloud.google.com/model-garden/partner-models/pricing (DeepSeek-V4.1-Flash-1017)"
+  glm-5.2:
+    entrada_por_millon: 1.40
+    salida_por_millon: 4.40
+    fecha: 2026-12-02
+    fuente: "https://cloud.google.com/model-garden/partner-models/pricing (GLM 5.2)"
+  gpt-oss-120b:
+    entrada_por_millon: 0.09
+    salida_por_millon: 0.36
+    fecha: 2026-12-02
+    fuente: "https://cloud.google.com/model-garden/partner-models/pricing (gpt-oss-120b)"
+
+# Precio por hora de GPU en Colab.
+gpu:
+  colab_t4:
+    por_hora: null
+    fecha: null
+    fuente: null

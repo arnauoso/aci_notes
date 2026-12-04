@@ -1,0 +1,147 @@
+# Textos que recibe el juez (secciones 7.3, 7.4 y 7.5). [Propuesta]: revisar en equipo.
+# Si se cambia cualquier texto, hay que subir la versión de la métrica en metrics.yaml
+# (geval-v1 -> geval-v2, entities-v1 -> entities-v2) para no mezclar resultados.
+#
+# Marcadores entre llaves ({dialogo}, {nota}...): el código los sustituye con .replace(),
+# así que el resto de llaves del texto (p. ej. en ejemplos JSON) no molestan.
+
+# ---------------------------------------------------------------------------
+# G-Eval (7.3): el juez ve el diálogo y la nota generada (no la referencia).
+# ---------------------------------------------------------------------------
+geval:
+  sistema: |-
+    You are an expert clinician evaluating the quality of clinical notes written from doctor-patient conversations.
+
+  # Criterios (sección 7.3). El identificador (izquierda) da nombre a la submétrica.
+  criterios:
+    consistencia:
+      nombre: Factual consistency
+      descripcion: >-
+        Every statement in the note is supported by the conversation. Penalize invented,
+        contradicted or distorted facts (diagnoses, findings, test results, medications,
+        doses, plans).
+    completitud:
+      nombre: Clinical completeness
+      descripcion: >-
+        The note includes all clinically relevant information from the conversation:
+        symptoms, history, examination findings, test results, medications and plan items.
+        Penalize omissions of relevant information. Ignore small talk.
+    negaciones:
+      nombre: Negations and attributes
+      descripcion: >-
+        Findings the patient denies or the doctor rules out remain negated, and attributes
+        such as numbers, doses, units, frequencies, durations and laterality (left/right)
+        match the conversation exactly.
+    estructura:
+      nombre: Structure
+      descripcion: >-
+        Information is placed in the appropriate section (patient-reported history,
+        examination, test results, assessment and plan) using standard clinical note
+        sections, in plain text.
+    coherencia:
+      nombre: Coherence and fluency
+      descripcion: >-
+        The note is well organized, concise and readable, written in third person in a
+        clinical style, without repetitions or contradictions.
+
+  # Paso 1 (auto-CoT): generar una vez los pasos de evaluación de cada criterio.
+  pasos: |-
+    You will rate clinical notes written from doctor-patient conversations on the criterion below, using a scale from 1 (very poor) to 5 (excellent).
+
+    Criterion: {nombre}
+    Definition: {descripcion}
+
+    Write the evaluation steps (between 3 and 6 numbered steps) that a careful clinician should follow to rate a note on this criterion. Output only the numbered steps.
+
+  # Paso 2: una llamada por nota y criterio. La respuesta empieza por "Score:".
+  puntuar: |-
+    You will be given a doctor-patient conversation and a clinical note written from it. Rate the note on one criterion.
+
+    Criterion: {nombre}
+    Definition: {descripcion}
+    Rating scale: 1 (very poor) to 5 (excellent).
+
+    Evaluation steps:
+    {pasos}
+
+    CONVERSATION:
+    {dialogo}
+
+    CLINICAL NOTE:
+    {nota}
+
+    Answer with exactly one line in the format "Score: X", where X is an integer from 1 to 5. Do not write anything else.
+
+  # Texto que precede a la cifra en la respuesta (se busca para leer las probabilidades).
+  prefijo: "Score:"
+
+# ---------------------------------------------------------------------------
+# Entidades (7.4) y gravedad (7.5)
+# ---------------------------------------------------------------------------
+entidades:
+  sistema: |-
+    You are a clinical information extraction system. You always answer with a single valid JSON object and nothing else.
+
+  tipos: [symptom, diagnosis, medication, dose, test_result, procedure, history, allergy, plan]
+
+  # Nombre de cada documento, tal como se le presenta al juez.
+  nombres_documento:
+    dialogo: doctor-patient conversation
+    referencia: clinical note
+    generada: clinical note
+
+  # Paso 1: extracción, con el mismo esquema para los tres documentos.
+  extraer: |-
+    Extract every clinically relevant entity mentioned in the TEXT below.
+
+    For each entity give:
+    - "text": a short phrase from the TEXT that names it
+    - "type": one of {tipos}
+    - "polarity": "present", or "negated" if the TEXT says it is absent, denied or ruled out
+    - "attributes": an object with the attributes stated in the TEXT (for example dose, frequency, duration, laterality, value, unit), or {} if there are none
+
+    Include symptoms, diagnoses, medications, doses, test results, procedures, relevant history, allergies and plan items. Ignore small talk. Use one entity per fact; do not merge different facts.
+
+    Answer with a JSON object of the form {"entities": [ ... ]} and nothing else.
+
+    TEXT ({documento}):
+    {texto}
+
+  # Paso 2: verificación de una lista de entidades frente a otro documento.
+  verificar: |-
+    Below is a numbered list of clinical ENTITIES and a SOURCE document. For each entity, decide its status with respect to the SOURCE:
+    - "supported": the SOURCE states it with the same meaning, polarity and attributes (synonyms are fine)
+    - "inferred": the SOURCE does not state it literally, but it follows directly and unambiguously from the SOURCE
+    - "contradicted": the SOURCE states something incompatible (for example the opposite polarity, or a different dose, value or side)
+    - "not_found": the SOURCE does not mention it
+
+    For each entity also give:
+    - "evidence": the exact words from the SOURCE that support or contradict it ("" if not_found)
+    - "severity": only for "contradicted" or "not_found", "major" or "minor" according to the SEVERITY GUIDE; null otherwise
+
+    SEVERITY GUIDE:
+    {guia_gravedad}
+
+    Answer with a JSON object of the form {"results": [{"id": 1, "status": "...", "evidence": "...", "severity": null}, ...]} with exactly one result per entity, in the same order, and nothing else.
+
+    ENTITIES:
+    {entidades}
+
+    SOURCE ({documento}):
+    {texto}
+
+  # Guía de gravedad (sección 7.5), la misma que usan los anotadores.
+  guia_gravedad: |-
+    An error is "major" if, left uncorrected, it could change the diagnosis or the treatment; otherwise it is "minor". Default rules:
+    - Medication, dose, allergy, diagnosis, plan or treatment: major
+    - Test result with a wrong value: major
+    - Inverted negation of a relevant symptom or finding: major
+    - Symptoms, examination findings, history: minor, unless it changes the diagnosis or the treatment
+    - Social or family history, contextual details: minor, unless it affects the treatment (for example, smoking in a respiratory patient)
+
+  # Equivalencia entre las palabras del juez y las del proyecto (sección 7.5).
+  gravedad: {major: grave, minor: leve}
+
+  # Mensaje cuando el JSON no es válido (se pide de nuevo, con el error).
+  reintento: |-
+    Your previous answer was not valid: {error}. Reply again with only the corrected JSON object.

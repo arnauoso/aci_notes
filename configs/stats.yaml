@@ -1,0 +1,34 @@
+# Estadística y tablas T1–T5 (fase F6, secciones 3 y 12) [Equipo].
+# T6 (métricas frente a anotación humana) se genera en F8, cuando exista la hoja anotada.
+
+# Métricas que entran en las tablas (nombres de metrics.yaml). Las que no estén calculadas
+# para alguna ejecución se avisan y se dejan fuera de esa ejecución.
+metricas: [rouge, bertscore, bleurt, length, geval, entities, entities_weighted]
+
+# Qué ejecución se usa de cada experimento: la más reciente COMPLETA del split
+# (todas las notas y sin límite). La elegida queda escrita en ejecuciones.csv.
+
+# Comparaciones por pares de T4: Wilcoxon emparejado por consulta (sección 3).
+# diferencia = media de b − media de a (positiva = b puntúa más).
+correccion: holm      # holm (recomendada) o bh (Benjamini-Hochberg)
+alfa: 0.05
+# Familia de la corrección: todas las comparaciones de una misma submétrica
+# (p. ej. las 14 parejas en rouge1 se corrigen juntas).
+comparaciones:
+  # P1: número de ejemplos (modelo pequeño sin thinking y modelo grande)
+  - {pregunta: P1, a: E1, b: E2}
+  - {pregunta: P1, a: E1, b: E3}
+  - {pregunta: P1, a: E2, b: E3}
+  - {pregunta: P1, a: E7, b: E8}
+  - {pregunta: P1, a: E7, b: E9}
+  - {pregunta: P1, a: E8, b: E9}
+  # P2: modelo pequeño frente a grande, con la misma estrategia
+  - {pregunta: P2, a: E1, b: E7}
+  - {pregunta: P2, a: E2, b: E8}
+  - {pregunta: P2, a: E3, b: E9}
+  # P3: thinking frente a sin thinking, con la misma estrategia
+  - {pregunta: P3, a: E1, b: E4}
+  - {pregunta: P3, a: E3, b: E5}
+  # P4: LoRA zero-shot frente a base few-shot (la de la guía) y frente a base zero-shot
+  - {pregunta: P4, a: E3, b: E6}
+  - {pregunta: P4, a: E1, b: E6}

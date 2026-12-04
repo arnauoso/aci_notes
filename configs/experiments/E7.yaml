@@ -1,0 +1,8 @@
+id: E7
+modelo: gemini-pro
+modo: default
+estrategia: zero-shot
+k: 0
+lora: false
+splits: [valid, test1]
+responde_a: [P1, P2]

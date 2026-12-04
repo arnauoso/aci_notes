@@ -1,0 +1,61 @@
+# Modelos juez (sección 4.2). Igual que models.yaml: cambiar de juez = editar solo este fichero.
+#
+# Historia: el juez decidido al principio (DeepSeek-V3.2, deepseek-ai/deepseek-v3.2-maas)
+# fue retirado de Vertex AI el 2026-10-21
+# (https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deprecations/open-models).
+# Decisión 2026-12-02: primera opción DeepSeek-V4.1-Flash-1017; GLM 5.2 y gpt-oss-120b
+# quedan como alternativas. Todos son modelos abiertos de Model Garden, en región global,
+# disponibles a 2026-12-02 (https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/locations).
+#
+# model_id = "<editor>/<modelo>": formato del endpoint compatible con OpenAI.
+# H0 (2026-12-03, celda 8 del notebook 02): los tres identificadores responden y devuelven
+# logprobs. Prueba: "Reply with a single digit from 1 to 5", 1 token, top_logprobs=5, temperatura 0.
+
+jueces:
+
+  deepseek-v4.1-flash:
+    backend: vertex
+    api: openai_compatible
+    model_id: deepseek-ai/deepseek-v4.1-flash-1017-maas   # versión 1017 (actualización de pesos del 2026-10-17)
+    estado: vista previa          # Google podría retirarlo: evaluar en una ventana corta y guardar caché
+    region: global
+    max_tokens_nota: 1024
+    parametros:
+      temperature: 0.0
+    logprobs: true                # H0: las 5 alternativas son "1"-"5" (masa ≈ 0,999)
+    muestras_sin_logprobs: 20     # si no hay logprobs, G-Eval hace la media de n respuestas (7.3)
+    temperatura_muestras: 1.0     # temperatura de esas n respuestas (con 0 saldrían todas iguales)
+    top_logprobs: 5               # alternativas por token que se piden (5 comprobado en H0)
+
+  glm-5.2:
+    backend: vertex
+    api: openai_compatible
+    model_id: zai-org/glm-5.2-maas
+    estado: vista previa
+    region: global
+    max_tokens_nota: 1024
+    parametros:
+      temperature: 0.0
+    logprobs: true                # H0: "1" con p ≈ 0,998; también salen "The" y "Okay"
+    muestras_sin_logprobs: 20
+    temperatura_muestras: 1.0
+    top_logprobs: 5
+
+  gpt-oss-120b:
+    backend: vertex
+    api: openai_compatible
+    model_id: openai/gpt-oss-120b-maas
+    estado: disponible
+    region: global
+    max_tokens_nota: 1024
+    parametros:
+      temperature: 0.0
+    logprobs: true                # H0: pero el primer token es "<|channel|>" (formato harmony): no sirve tal cual para G-Eval
+    muestras_sin_logprobs: 20
+    temperatura_muestras: 1.0
+    top_logprobs: 5
+
+# Qué juez se usa para cada tarea.
+usos:
+  geval: deepseek-v4.1-flash
+  entidades: deepseek-v4.1-flash

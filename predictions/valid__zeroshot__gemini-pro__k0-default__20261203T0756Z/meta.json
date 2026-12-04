@@ -1,0 +1,87 @@
+{
+  "run_id": "valid__zeroshot__gemini-pro__k0-default__20261203T0756Z",
+  "fecha_inicio": "2026-12-03T07:56:39+00:00",
+  "experimento": {
+    "id": "E7",
+    "modelo": "gemini-pro",
+    "modo": "default",
+    "estrategia": "zero-shot",
+    "k": 0,
+    "lora": false,
+    "splits": [
+      "valid",
+      "test1"
+    ],
+    "responde_a": [
+      "P1",
+      "P2"
+    ]
+  },
+  "split": "valid",
+  "modelo": {
+    "alias": "gemini-pro",
+    "papel": "grande",
+    "backend": "vertex",
+    "api": "genai",
+    "model_id": "gemini-3.1-pro-preview",
+    "region": "global",
+    "max_tokens_contexto": 1048576,
+    "max_tokens_nota": 1024,
+    "max_tokens_salida_total": null,
+    "sufijo_variante": null,
+    "modos": {
+      "default": {
+        "parametros": {},
+        "fuente": "Valores por defecto de Google; Gemini Pro no permite desactivar el razonamiento."
+      }
+    }
+  },
+  "huella_prompt": "b82c8456ca844336a30f4d4240ff43ccb4fdeef4f89ccda04e1a908eecff7d8a",
+  "ejemplos": {
+    "aci": [
+      "D2N043-aci",
+      "D2N059-aci",
+      "D2N040-aci"
+    ],
+    "virtassist": [
+      "D2N003-virtassist",
+      "D2N010-virtassist",
+      "D2N019-virtassist"
+    ],
+    "virtscribe": [
+      "D2N026-virtscribe",
+      "D2N025-virtscribe",
+      "D2N021-virtscribe"
+    ]
+  },
+  "semilla_base": 42,
+  "precios": {
+    "entrada_por_millon": 2.0,
+    "salida_por_millon": 12.0,
+    "umbral_contexto_largo": 200000,
+    "entrada_por_millon_largo": 4.0,
+    "salida_por_millon_largo": 18.0,
+    "fecha": "2026-12-02",
+    "fuente": "https://cloud.google.com/vertex-ai/generative-ai/pricing (Gemini 3.1 Pro Preview, Standard, región global; la salida incluye el razonamiento)"
+  },
+  "moneda": "USD",
+  "adaptador": null,
+  "backend_forzado": null,
+  "limite": 3,
+  "commit_git": null,
+  "hardware": {
+    "python": "3.13.18",
+    "sistema": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "gpu": null
+  },
+  "versiones": {
+    "torch": "2.14.1+cpu",
+    "transformers": "5.23.0",
+    "bitsandbytes": null,
+    "peft": "0.22.0",
+    "accelerate": "1.16.0",
+    "google-genai": "3.7.0",
+    "openai": "3.63.0",
+    "pyyaml": "6.0.4"
+  }
+}

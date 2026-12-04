@@ -1,0 +1,56 @@
+# pyproject.toml: la "ficha" del paquete.
+# Le dice a pip cómo se llama el paquete (acinotes), dónde está el código (src/)
+# y qué librerías necesita. Se instala con:  pip install -e ".[dev]"
+# (-e = "editable": los cambios en src/ se ven sin reinstalar).
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "acinotes"
+version = "0.1.0"
+description = "Notas clínicas con LLMs en ACI-Bench"
+requires-python = ">=3.10"
+# Dependencias mínimas: siempre se instalan.
+dependencies = [
+    "pyyaml>=6.0",
+]
+
+# Grupos de dependencias opcionales (sección 10.1). Se instalan por nombre:
+#   pip install -e ".[ml,eval]"
+[project.optional-dependencies]
+ml = [
+    "torch",
+    "transformers",          # la versión más reciente: la pide la ficha del modelo pequeño
+    "accelerate",
+    "bitsandbytes",
+    "peft",
+]
+eval = [
+    "numpy",
+    "pandas",
+    "scipy",
+    "rouge-score",
+    "nltk",
+    "bert-score",
+]
+cloud = [
+    "google-genai",
+    "google-auth",
+    "openai",
+]
+report = [
+    "pandas",
+    "matplotlib",
+    "openpyxl",
+]
+dev = [
+    "pytest",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

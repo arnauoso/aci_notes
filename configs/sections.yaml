@@ -1,0 +1,45 @@
+# Encabezados de las notas y el bloque al que pertenecen (sección 9.4).
+# Una línea es un encabezado si, quitando Markdown y los ":" del final,
+# está en mayúsculas, tiene como mucho `max_caracteres` y aparece en esta tabla.
+
+max_caracteres: 60
+
+# Bloque para el texto que aparece antes del primer encabezado.
+bloque_sin_encabezado: OTHER
+
+# Orden de los bloques evaluados (los de los ficheros oficiales *_<bloque>.json).
+bloques: [subjective, objective_exam, objective_results, assessment_and_plan]
+
+encabezados:
+  subjective:
+    - CC
+    - CHIEF COMPLAINT
+    - HISTORY OF PRESENT ILLNESS
+    - HPI
+    - SUBJECTIVE
+    - REVIEW OF SYSTEMS
+    - MEDICAL HISTORY
+    - PAST HISTORY
+    - PAST MEDICAL HISTORY
+    - SURGICAL HISTORY
+    - PAST SURGICAL HISTORY
+    - FAMILY HISTORY
+    - SOCIAL HISTORY
+    - BIRTH HISTORY
+    - MEDICATIONS
+    - CURRENT MEDICATIONS
+    - ALLERGIES
+    - VITALS
+  objective_exam:
+    - PHYSICAL EXAM
+    - PHYSICAL EXAMINATION
+    - EXAM
+    - VITALS REVIEWED
+  objective_results:
+    - RESULTS
+  assessment_and_plan:
+    - ASSESSMENT AND PLAN
+    - ASSESSMENT
+    - PLAN
+    - IMPRESSION
+    - INSTRUCTIONS

@@ -1,0 +1,9 @@
+# Experimento E1 (sección 3): línea base.
+id: E1
+modelo: qwen3.5-4b      # alias de configs/models.yaml
+modo: nothink           # modo dentro de ese modelo
+estrategia: zero-shot
+k: 0                    # número de ejemplos en el prompt
+lora: false
+splits: [valid, test1]  # primero valid; test1 solo con la configuración cerrada
+responde_a: [Base]

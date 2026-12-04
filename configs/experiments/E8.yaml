@@ -1,0 +1,8 @@
+id: E8
+modelo: gemini-pro
+modo: default
+estrategia: one-shot
+k: 1
+lora: false
+splits: [valid, test1]
+responde_a: [P1, P2]

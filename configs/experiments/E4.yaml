@@ -1,0 +1,8 @@
+id: E4
+modelo: qwen3.5-4b
+modo: think
+estrategia: zero-shot
+k: 0
+lora: false
+splits: [valid, test1]
+responde_a: [P3]

@@ -1,0 +1,63 @@
+# Configuración general del proyecto (rutas, datos, semillas).
+# Todas las rutas son relativas a la carpeta raíz del proyecto (aci_notes/).
+
+rutas:
+  datos_raw: data/raw
+  predicciones: predictions
+  metricas: metrics
+  informes: reports
+  cache: cache
+  adaptadores: adapters
+
+# De dónde se descargan los datos (sección 9.3).
+fuente_datos:
+  repositorio: https://github.com/wyim/aci-bench
+  carpeta: data/challenge_data_json
+  # Commit concreto que se descarga. null = la última versión de la rama principal.
+  # El commit realmente usado se guarda siempre en data/raw/MANIFEST.json.
+  commit: null
+
+# Nombre corto del split (el del proyecto) -> fichero original de ACI-Bench (sección 2).
+splits:
+  train: train_full.json
+  valid: valid_full.json
+  test1: clinicalnlp_taskB_test1_full.json
+  test2: clinicalnlp_taskC_test2_full.json
+  test3: clef_taskC_test3_full.json
+
+subconjuntos: [aci, virtassist, virtscribe]
+
+# Semilla global (selección de ejemplos, semilla de cada nota, muestras de anotación...).
+semilla: 42
+
+# Google Cloud (Vertex AI). El ID del proyecto NO se escribe en ningún fichero:
+# se lee de esta variable de entorno, para que cada persona use su propio proyecto.
+#   En Colab:      import os; os.environ["GOOGLE_CLOUD_PROJECT"] = "mi-proyecto"
+#   En terminal:   export GOOGLE_CLOUD_PROJECT=mi-proyecto
+# Las credenciales tampoco van aquí: se obtienen con google.auth.default() (fase F2).
+google_cloud:
+  variable_proyecto: GOOGLE_CLOUD_PROJECT
+
+# Llamadas a APIs de pago: reintentos ante errores pasajeros (límite de peticiones,
+# servidor ocupado). La espera se duplica en cada reintento: 2, 4, 8, 16, 32 s.
+api:
+  reintentos: 5
+  espera_inicial_segundos: 2
+
+# Resultados publicados de ACI-Bench, para comprobar nuestras métricas (aceptación de F3).
+# Se descargan del mismo repositorio a `carpeta` con acinotes.published.importar_publicadas.
+# Solo se usan predicciones de otros sistemas (no las nuestras) sobre test1.
+referencias_publicadas:
+  carpeta: data/published
+  split: test1
+  tabla: tables/test1.csv            # tabla publicada (la columna "ROUGE-L" es rougeLsum)
+  seccion_tabla: ALL
+  sistemas:                          # nombre en la tabla -> fichero de predicciones del repositorio
+    GPT-4: baselines/predictions/test1GPT-4_.csv
+    ChatGPT: baselines/predictions/test1ChatGPT_.csv
+
+# Comprobación de la partición en bloques (secciones 9.4 y 11).
+comprobacion_bloques:
+  tolerancia_minima: 0.99
+  # Notas con un corte erróneo conocido en los ficheros oficiales.
+  excepciones_conocidas: [D2N030-virtscribe]

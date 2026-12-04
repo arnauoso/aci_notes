@@ -1,0 +1,9 @@
+{
+  "repositorio": "https://github.com/wyim/aci-bench",
+  "commit": "b909b2bb9cf1d19de08df15cddde7bd0179665e4",
+  "ficheros": {
+    "tables/test1.csv": "2085d891207321d3ec4171a0c5da6f8c08eba9d89120c3c257c31a97c7d6f37b",
+    "baselines/predictions/test1GPT-4_.csv": "db08274970da988236142ab5442784776ee2bbaaf3562be9ce0212c1d03f73fa",
+    "baselines/predictions/test1ChatGPT_.csv": "edf4a5500dee3ecf90a1e38658528cec5ff825533a30ecbfb3d717a27c7236f3"
+  }
+}

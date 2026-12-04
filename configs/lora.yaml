@@ -1,0 +1,34 @@
+# Ajuste fino con LoRA (QLoRA) del modelo pequeño (sección 6) [Equipo].
+# El adaptador resultante se usa en el experimento E6 (zero-shot, sin thinking).
+
+# Modelo y modo: alias de configs/models.yaml. Deben coincidir con los de E6.
+modelo: qwen3.5-4b
+modo: nothink
+
+# Hiperparámetros de LoRA (tabla de la sección 6).
+r: 16
+alpha: 32
+dropout: 0.05
+
+# Módulos donde se añade LoRA, por el final de su nombre. Atención por defecto; la guía
+# permite añadir también los de la MLP (incluir_mlp: true).
+# OJO (sección 6): en modelos híbridos como Qwen3.5, solo parte de las capas tienen estos
+# nombres. Antes de entrenar, comprobar con inspeccionar_modulos() (notebook 05, paso 4).
+modulos: [q_proj, k_proj, v_proj, o_proj]
+modulos_mlp: [gate_proj, up_proj, down_proj]
+incluir_mlp: false
+# Se excluyen los módulos cuyo nombre completo contenga alguno de estos textos
+# (el codificador de visión del modelo multimodal: no se entrena).
+excluir_si_contiene: [visual, vision]
+
+# Entrenamiento (sección 6).
+epocas: 3
+tasa_aprendizaje: 2.0e-4
+calentamiento: 0.1            # 10 % de los pasos
+programa: cosine              # la tasa baja siguiendo una curva coseno
+lote: 1
+acumulacion: 4                # se suman 4 lotes antes de actualizar: lote efectivo de 4
+gradient_checkpointing: true  # ahorra memoria a cambio de algo más de tiempo
+optimizador: paged_adamw_8bit # optimizador de bitsandbytes que ahorra memoria (QLoRA)
+max_tokens: 4096              # los ejemplos más largos se EXCLUYEN, no se cortan
+registro_cada_pasos: 5        # cada cuántos pasos se imprime la pérdida

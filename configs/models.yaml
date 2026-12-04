@@ -1,0 +1,92 @@
+# Modelos generadores (sección 4).
+# REGLA: cambiar de modelo = editar SOLO este fichero. El código nunca nombra un modelo:
+# siempre lo busca aquí por su alias (la clave de primer nivel bajo `modelos`).
+#
+# Campos comunes:
+#   papel              pequeño / grande (solo informativo)
+#   backend            qué módulo de src/acinotes/backends lo ejecuta: hf_local, vertex o dummy
+#   model_id           identificador del modelo en Hugging Face o en Vertex AI
+#   max_tokens_contexto  tamaño máximo del contexto; si el prompt no cabe, se quita el último ejemplo
+#   max_tokens_nota    límite de tokens de la nota (condición fija: 1.024, sección 3)
+#   sufijo_variante    texto que se añade a la variante del run_id (p. ej. "4bit"); null = nada
+#   modos              cada modo (think / nothink / default) con sus parámetros de generación
+#                      recomendados por el fabricante y la fuente de donde salen (sección 4.3)
+#
+# Campos del backend hf_local:
+#   clase_modelo / clase_procesador  clases de `transformers` que cargan el modelo (según su model card)
+#   formato_contenido  "lista" = content = [{"type": "text", "text": ...}] (modelos multimodales)
+#                      "texto" = content = "..." (modelos solo de texto)
+#   cuantizacion_4bit  opciones de bitsandbytes; null = sin cuantizar
+#   dtype_calculo      float16 en la T4 (no tiene bf16)
+#   etiquetas_razonamiento  etiquetas que rodean el razonamiento en modo thinking
+#   max_tokens_razonamiento presupuesto de tokens para el razonamiento
+
+modelos:
+
+  qwen3.5-4b:
+    papel: pequeño
+    backend: hf_local
+    model_id: Qwen/Qwen3.5-4B
+    clase_modelo: AutoModelForMultimodalLM   # model card, sección de uso con transformers
+    clase_procesador: AutoProcessor
+    formato_contenido: lista
+    max_tokens_contexto: 262144
+    cuantizacion_4bit:
+      tipo: nf4                    # 4 bits NF4 (sección 10.2)
+      doble_cuantizacion: false
+    dtype_calculo: float16
+    sufijo_variante: 4bit
+    etiquetas_razonamiento:
+      inicio: "<think>"
+      fin: "</think>"
+    # Texto que se añade cuando el razonamiento agota su presupuesto, para cerrarlo y
+    # pasar a la nota. Debe terminar con la etiqueta de fin. Fuente: documentación de Qwen
+    # (quickstart, "thinking budget", early_stopping_text), escrita para Qwen3.
+    texto_cierre_razonamiento: "\n\nConsidering the limited time by the user, I have to give the solution based on the thinking directly now.\n</think>\n\n"
+    max_tokens_nota: 1024
+    max_tokens_razonamiento: 8192
+    modos:
+      nothink:
+        enable_thinking: false
+        parametros:
+          temperature: 0.7
+          top_p: 0.8
+          top_k: 20
+          min_p: 0.0
+          presence_penalty: 0.0   # el fabricante recomienda 1.5 (ver `desviaciones`)
+          repetition_penalty: 1.0
+        fuente: "https://huggingface.co/Qwen/Qwen3.5-4B, Best Practices, non-thinking mode (general tasks). Consultado 2026-12-01."
+        desviaciones:
+          - "presence_penalty = 0.0 en lugar de 1.5 (recomendado para tareas generales). Motivo: en una nota clínica es correcto repetir términos (dosis, lateralidad, síntomas) y penalizarlos puede provocar omisiones o sinónimos. El fabricante usa 0.0 en tareas de precisión. Decisión del equipo, 2026-12-01."
+      think:
+        enable_thinking: true
+        parametros:
+          temperature: 1.0
+          top_p: 0.95
+          top_k: 20
+          min_p: 0.0
+          presence_penalty: 0.0   # el fabricante recomienda 1.5 (ver `desviaciones`)
+          repetition_penalty: 1.0
+        fuente: "https://huggingface.co/Qwen/Qwen3.5-4B, Best Practices, thinking mode (general tasks). Consultado 2026-12-01."
+        desviaciones:
+          - "presence_penalty = 0.0 en lugar de 1.5 (recomendado para tareas generales). Motivos: en una nota clínica es correcto repetir términos (dosis, lateralidad, síntomas); en modo thinking la penalización cuenta también los tokens del razonamiento y mezclaría su efecto con el del thinking (P3). El fabricante usa 0.0 en tareas de precisión. Decisión del equipo, 2026-12-01."
+
+  gemini-pro:
+    papel: grande
+    backend: vertex
+    api: genai                    # librería google-genai
+    # Único modelo Pro disponible en Vertex AI a 2026-12-02 (vista previa pública, desde 2026-02-19).
+    # Fuente: https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/gemini/3-1-pro
+    model_id: gemini-3.1-pro-preview
+    region: global                # el modelo solo está en la región global
+    max_tokens_contexto: 1048576  # máximo de tokens de entrada (página del modelo)
+    max_tokens_nota: 1024
+    # Límite de salida TOTAL (razonamiento + nota): este modelo no permite limitarlos por
+    # separado. null = el valor por defecto de Google (sección 4.3: "por defecto del fabricante").
+    # Los tokens de nota y de razonamiento se registran por separado en cada predicción.
+    max_tokens_salida_total: null
+    sufijo_variante: null
+    modos:
+      default:
+        parametros: {}            # valores por defecto de Google (sección 4.3)
+        fuente: "Valores por defecto de Google; Gemini Pro no permite desactivar el razonamiento."

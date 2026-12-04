@@ -1,0 +1,8 @@
+id: E5
+modelo: qwen3.5-4b
+modo: think
+estrategia: few-shot
+k: 3
+lora: false
+splits: [valid, test1]
+responde_a: [P3]

@@ -1,0 +1,22 @@
+# Datos descargados: se recuperan con scripts/import_data.py (las huellas quedan en MANIFEST.json)
+data/raw/*.json
+!data/raw/MANIFEST.json
+
+# Caché de llamadas a modelos y adaptadores LoRA (pesados)
+cache/*
+!cache/.gitkeep
+adapters/*
+!adapters/.gitkeep
+
+# Credenciales: nunca se suben (el proyecto no usa ninguna de estas, por si acaso)
+.env
+.env.*
+*credentials*.json
+service_account*.json
+application_default_credentials.json
+
+# Python
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
