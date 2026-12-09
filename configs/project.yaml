@@ -8,6 +8,7 @@ rutas:
   informes: reports
   cache: cache
   adaptadores: adapters
+  anotaciones: annotations
 
 # De dónde se descargan los datos (sección 9.3).
 fuente_datos:

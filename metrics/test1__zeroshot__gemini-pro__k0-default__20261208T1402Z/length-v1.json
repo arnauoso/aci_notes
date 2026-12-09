@@ -1,0 +1,471 @@
+{
+  "metrica": {
+    "nombre": "length",
+    "version": "v1",
+    "opciones": {},
+    "submetricas": [
+      "palabras_pred",
+      "palabras_ref",
+      "ratio"
+    ]
+  },
+  "id": "length-v1",
+  "origen": "test1__zeroshot__gemini-pro__k0-default__20261208T1402Z",
+  "fecha": "2026-12-08T21:55:43+00:00",
+  "coste": {
+    "segundos": 0.0,
+    "importe": null
+  },
+  "versiones": {
+    "rouge-score": "0.1.2",
+    "nltk": "3.10.4",
+    "bert-score": "0.3.13",
+    "transformers": "4.57.6",
+    "torch": "2.14.1+cpu",
+    "numpy": "2.4.6"
+  },
+  "hardware": {
+    "python": "3.13.18",
+    "sistema": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "gpu": null
+  },
+  "n_notas": 40,
+  "excluidas_por_referencia_sin_bloque": {
+    "subjective": 0,
+    "objective_exam": 0,
+    "objective_results": 8,
+    "assessment_and_plan": 0
+  },
+  "resumen": {
+    "nota": {
+      "todos": {
+        "palabras_pred": {
+          "media": 381.85,
+          "ic_inf": 351.219375,
+          "ic_sup": 419.759375,
+          "n": 40
+        },
+        "palabras_ref": {
+          "media": 415.3,
+          "ic_inf": 372.97312500000004,
+          "ic_sup": 462.3193749999999,
+          "n": 40
+        },
+        "ratio": {
+          "media": 0.9668031549790059,
+          "ic_inf": 0.9014189031457074,
+          "ic_sup": 1.035889067535475,
+          "n": 40
+        },
+        "pred_vacias": 0
+      },
+      "aci": {
+        "palabras_pred": {
+          "media": 385.1363636363636,
+          "ic_inf": 354.8011363636364,
+          "ic_sup": 418.09999999999997,
+          "n": 22
+        },
+        "palabras_ref": {
+          "media": 408.59090909090907,
+          "ic_inf": 373.8590909090909,
+          "ic_sup": 447.1477272727272,
+          "n": 22
+        },
+        "ratio": {
+          "media": 0.9625527462643603,
+          "ic_inf": 0.8951653288208252,
+          "ic_sup": 1.032745149343216,
+          "n": 22
+        },
+        "pred_vacias": 0
+      },
+      "virtassist": {
+        "palabras_pred": {
+          "media": 311.5,
+          "ic_inf": 257.3875,
+          "ic_sup": 368.42749999999995,
+          "n": 10
+        },
+        "palabras_ref": {
+          "media": 423.0,
+          "ic_inf": 312.57250000000005,
+          "ic_sup": 532.9175,
+          "n": 10
+        },
+        "ratio": {
+          "media": 0.8334258623625928,
+          "ic_inf": 0.6869870229911944,
+          "ic_sup": 1.0184556114506884,
+          "n": 10
+        },
+        "pred_vacias": 0
+      },
+      "virtscribe": {
+        "palabras_pred": {
+          "media": 460.75,
+          "ic_inf": 358.5,
+          "ic_sup": 564.3875,
+          "n": 8
+        },
+        "palabras_ref": {
+          "media": 424.125,
+          "ic_inf": 307.74375,
+          "ic_sup": 553.5531249999999,
+          "n": 8
+        },
+        "ratio": {
+          "media": 1.1452133947147984,
+          "ic_inf": 1.0328384467340825,
+          "ic_sup": 1.2696985009173067,
+          "n": 8
+        },
+        "pred_vacias": 0
+      }
+    },
+    "subjective": {
+      "todos": {
+        "palabras_pred": {
+          "media": 197.075,
+          "ic_inf": 180.749375,
+          "ic_sup": 215.4525,
+          "n": 40
+        },
+        "palabras_ref": {
+          "media": 182.95,
+          "ic_inf": 156.51625,
+          "ic_sup": 214.983125,
+          "n": 40
+        },
+        "ratio": {
+          "media": 1.404469263088526,
+          "ic_inf": 1.1259052964720146,
+          "ic_sup": 1.7049454029435807,
+          "n": 40
+        },
+        "pred_vacias": 0
+      },
+      "aci": {
+        "palabras_pred": {
+          "media": 197.13636363636363,
+          "ic_inf": 179.58863636363637,
+          "ic_sup": 212.6375,
+          "n": 22
+        },
+        "palabras_ref": {
+          "media": 168.9090909090909,
+          "ic_inf": 135.45227272727274,
+          "ic_sup": 203.28863636363636,
+          "n": 22
+        },
+        "ratio": {
+          "media": 1.66264758141066,
+          "ic_inf": 1.2236971605758653,
+          "ic_sup": 2.1738945558935594,
+          "n": 22
+        },
+        "pred_vacias": 0
+      },
+      "virtassist": {
+        "palabras_pred": {
+          "media": 174.0,
+          "ic_inf": 138.4,
+          "ic_sup": 211.81,
+          "n": 10
+        },
+        "palabras_ref": {
+          "media": 211.9,
+          "ic_inf": 151.06750000000002,
+          "ic_sup": 272.805,
+          "n": 10
+        },
+        "ratio": {
+          "media": 0.9612017577678852,
+          "ic_inf": 0.7595665439365444,
+          "ic_sup": 1.215514531499981,
+          "n": 10
+        },
+        "pred_vacias": 0
+      },
+      "virtscribe": {
+        "palabras_pred": {
+          "media": 225.75,
+          "ic_inf": 182.7375,
+          "ic_sup": 269.503125,
+          "n": 8
+        },
+        "palabras_ref": {
+          "media": 185.375,
+          "ic_inf": 142.371875,
+          "ic_sup": 231.378125,
+          "n": 8
+        },
+        "ratio": {
+          "media": 1.2485632693534585,
+          "ic_inf": 1.1572633413693314,
+          "ic_sup": 1.3419303203323212,
+          "n": 8
+        },
+        "pred_vacias": 0
+      }
+    },
+    "objective_exam": {
+      "todos": {
+        "palabras_pred": {
+          "media": 51.85,
+          "ic_inf": 45.924375,
+          "ic_sup": 58.575625,
+          "n": 40
+        },
+        "palabras_ref": {
+          "media": 43.875,
+          "ic_inf": 38.2725,
+          "ic_sup": 49.400625,
+          "n": 40
+        },
+        "ratio": {
+          "media": 1.2599106009262129,
+          "ic_inf": 1.1377905323872384,
+          "ic_sup": 1.3973799088028633,
+          "n": 40
+        },
+        "pred_vacias": 0
+      },
+      "aci": {
+        "palabras_pred": {
+          "media": 62.40909090909091,
+          "ic_inf": 54.81704545454546,
+          "ic_sup": 70.04659090909091,
+          "n": 22
+        },
+        "palabras_ref": {
+          "media": 53.72727272727273,
+          "ic_inf": 46.86363636363637,
+          "ic_sup": 60.684090909090905,
+          "n": 22
+        },
+        "ratio": {
+          "media": 1.2122255004185902,
+          "ic_inf": 1.0839324488871092,
+          "ic_sup": 1.3624327389064792,
+          "n": 22
+        },
+        "pred_vacias": 0
+      },
+      "virtassist": {
+        "palabras_pred": {
+          "media": 37.8,
+          "ic_inf": 30.5,
+          "ic_sup": 44.3,
+          "n": 10
+        },
+        "palabras_ref": {
+          "media": 31.8,
+          "ic_inf": 24.9,
+          "ic_sup": 38.2,
+          "n": 10
+        },
+        "ratio": {
+          "media": 1.2391239894247983,
+          "ic_inf": 1.0609418183350185,
+          "ic_sup": 1.4541227606302811,
+          "n": 10
+        },
+        "pred_vacias": 0
+      },
+      "virtscribe": {
+        "palabras_pred": {
+          "media": 40.375,
+          "ic_inf": 27.371875000000003,
+          "ic_sup": 54.25,
+          "n": 8
+        },
+        "palabras_ref": {
+          "media": 31.875,
+          "ic_inf": 21.121875000000003,
+          "ic_sup": 44.503125,
+          "n": 8
+        },
+        "ratio": {
+          "media": 1.4170278916989443,
+          "ic_inf": 1.0436825847763347,
+          "ic_sup": 1.8300295483025746,
+          "n": 8
+        },
+        "pred_vacias": 0
+      }
+    },
+    "objective_results": {
+      "todos": {
+        "palabras_pred": {
+          "media": 18.0,
+          "ic_inf": 14.029687500000001,
+          "ic_sup": 23.7203125,
+          "n": 32
+        },
+        "palabras_ref": {
+          "media": 20.4375,
+          "ic_inf": 15.87421875,
+          "ic_sup": 26.40703125,
+          "n": 32
+        },
+        "ratio": {
+          "media": 1.066595741984734,
+          "ic_inf": 0.8034645643142171,
+          "ic_sup": 1.4324522341430883,
+          "n": 32
+        },
+        "pred_vacias": 0
+      },
+      "aci": {
+        "palabras_pred": {
+          "media": 14.263157894736842,
+          "ic_inf": 10.946052631578949,
+          "ic_sup": 18.157894736842106,
+          "n": 19
+        },
+        "palabras_ref": {
+          "media": 19.526315789473685,
+          "ic_inf": 14.892105263157898,
+          "ic_sup": 25.053947368421053,
+          "n": 19
+        },
+        "ratio": {
+          "media": 1.0098726105277551,
+          "ic_inf": 0.6063556344848291,
+          "ic_sup": 1.538971901025529,
+          "n": 19
+        },
+        "pred_vacias": 0
+      },
+      "virtassist": {
+        "palabras_pred": {
+          "media": 16.9,
+          "ic_inf": 12.4,
+          "ic_sup": 21.702499999999997,
+          "n": 10
+        },
+        "palabras_ref": {
+          "media": 14.8,
+          "ic_inf": 12.397500000000003,
+          "ic_sup": 17.0,
+          "n": 10
+        },
+        "ratio": {
+          "media": 1.144078144078144,
+          "ic_inf": 0.8648568376068377,
+          "ic_sup": 1.4479048382173383,
+          "n": 10
+        },
+        "pred_vacias": 0
+      },
+      "virtscribe": {
+        "palabras_pred": {
+          "media": 45.333333333333336,
+          "ic_inf": 26.0,
+          "ic_sup": 83.0,
+          "n": 3
+        },
+        "palabras_ref": {
+          "media": 45.0,
+          "ic_inf": 15.0,
+          "ic_sup": 83.0,
+          "n": 3
+        },
+        "ratio": {
+          "media": 1.1675675675675674,
+          "ic_inf": 0.7027027027027027,
+          "ic_sup": 1.8,
+          "n": 3
+        },
+        "pred_vacias": 0
+      }
+    },
+    "assessment_and_plan": {
+      "todos": {
+        "palabras_pred": {
+          "media": 118.2,
+          "ic_inf": 101.37375,
+          "ic_sup": 139.426875,
+          "n": 40
+        },
+        "palabras_ref": {
+          "media": 172.125,
+          "ic_inf": 146.28750000000002,
+          "ic_sup": 199.863125,
+          "n": 40
+        },
+        "ratio": {
+          "media": 0.7683154451607737,
+          "ic_inf": 0.67303070498423,
+          "ic_sup": 0.8726207785662745,
+          "n": 40
+        },
+        "pred_vacias": 0
+      },
+      "aci": {
+        "palabras_pred": {
+          "media": 112.68181818181819,
+          "ic_inf": 97.36136363636363,
+          "ic_sup": 129.41704545454544,
+          "n": 22
+        },
+        "palabras_ref": {
+          "media": 169.0909090909091,
+          "ic_inf": 140.99772727272727,
+          "ic_sup": 196.20454545454544,
+          "n": 22
+        },
+        "ratio": {
+          "media": 0.7443149752040396,
+          "ic_inf": 0.6393653291808575,
+          "ic_sup": 0.8689806303806871,
+          "n": 22
+        },
+        "pred_vacias": 0
+      },
+      "virtassist": {
+        "palabras_pred": {
+          "media": 82.8,
+          "ic_inf": 61.292500000000004,
+          "ic_sup": 104.10249999999999,
+          "n": 10
+        },
+        "palabras_ref": {
+          "media": 164.5,
+          "ic_inf": 121.17250000000003,
+          "ic_sup": 209.72499999999997,
+          "n": 10
+        },
+        "ratio": {
+          "media": 0.5844648647206541,
+          "ic_inf": 0.42094252954241484,
+          "ic_sup": 0.734434080448174,
+          "n": 10
+        },
+        "pred_vacias": 0
+      },
+      "virtscribe": {
+        "palabras_pred": {
+          "media": 177.625,
+          "ic_inf": 109.5,
+          "ic_sup": 240.00937499999998,
+          "n": 8
+        },
+        "palabras_ref": {
+          "media": 190.0,
+          "ic_inf": 106.09687500000003,
+          "ic_sup": 285.4437499999999,
+          "n": 8
+        },
+        "ratio": {
+          "media": 1.0641299630919416,
+          "ic_inf": 0.8860558147319846,
+          "ic_sup": 1.2455225242085137,
+          "n": 8
+        },
+        "pred_vacias": 0
+      }
+    }
+  }
+}

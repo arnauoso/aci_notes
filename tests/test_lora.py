@@ -186,3 +186,109 @@ def test_script_argumentos():
     opciones = script.leer_argumentos(["--limite", "3"])
     assert opciones.limite == 3 and not opciones.inspeccionar and opciones.resume is None
     assert script.leer_argumentos(["--inspeccionar"]).inspeccionar
+
+
+def test_preparar_para_entrenar_congela_sin_tocar_precision():
+    """Con un modelo falso (sin torch): congela todo y activa el checkpointing."""
+    from acinotes.train_lora import preparar_para_entrenar
+
+    class Parametro:
+        def __init__(self):
+            self.requires_grad = True
+            self.dtype = "float16"
+
+    class ModeloFalso:
+        def __init__(self):
+            self.pesos = [Parametro(), Parametro()]
+            self.llamadas = []
+
+        def parameters(self):
+            return iter(self.pesos)
+
+        def gradient_checkpointing_enable(self, gradient_checkpointing_kwargs=None):
+            self.llamadas.append(("checkpointing", gradient_checkpointing_kwargs))
+
+        def enable_input_require_grads(self):
+            self.llamadas.append(("input_grads", None))
+
+    modelo = ModeloFalso()
+    preparar_para_entrenar(modelo, gradient_checkpointing=True)
+    assert all(not p.requires_grad for p in modelo.pesos)
+    assert all(p.dtype == "float16" for p in modelo.pesos)          # no pasa a 32 bits
+    assert modelo.llamadas == [("checkpointing", {"use_reentrant": False}), ("input_grads", None)]
+
+    sin = ModeloFalso()
+    preparar_para_entrenar(sin, gradient_checkpointing=False)
+    assert sin.llamadas == []
+
+
+def test_train_lora_no_usa_prepare_model_for_kbit_training():
+    """La función estándar pasaba a 32 bits piezas enormes (OOM en la T4): no se llama."""
+    from pathlib import Path
+
+    codigo = (Path(__file__).resolve().parent.parent / "src" / "acinotes" / "train_lora.py").read_text(encoding="utf-8")
+    assert "prepare_model_for_kbit_training(" not in codigo
+    assert "import LoraConfig, get_peft_model\n" in codigo
+
+
+def test_posiciones_a_conservar():
+    """Cuántas posiciones finales hacen falta para la pérdida de la nota."""
+    from acinotes.train_lora import IGNORAR, construir_ejemplo, posiciones_a_conservar
+
+    # Prompt de 3 tokens y nota de 2: la nota empieza en la posición 3 -> 5 - 3 + 1 = 3.
+    ejemplo = construir_ejemplo([1, 2, 3], [7, 8], max_tokens=10)
+    assert posiciones_a_conservar([ejemplo["labels"]]) == 3
+    # Comprobación a mano: las posiciones 2, 3 y 4 predicen los tokens 3, 4 (y nada):
+    # entre ellas están las que predicen los dos tokens de la nota (7 en 3 y 8 en 4).
+    etiquetas = ejemplo["labels"]
+    k = 3
+    objetivo = etiquetas[-k:][1:]
+    assert objetivo == [7, 8]
+
+    # Lote rellenado por la derecha: se toma el máximo.
+    lote = [[IGNORAR, IGNORAR, 5, 6, IGNORAR, IGNORAR],      # nota en 2-3 (relleno al final)
+            [IGNORAR, IGNORAR, IGNORAR, IGNORAR, IGNORAR, 9]]  # nota en 5
+    assert posiciones_a_conservar(lote) == 6 - 2 + 1
+    # Sin nota: al menos 1.
+    assert posiciones_a_conservar([[IGNORAR, IGNORAR]]) == 1
+
+
+def test_conservar_no_pierde_tokens_de_la_nota():
+    """Para cualquier tamaño, todas las etiquetas de la nota quedan dentro del objetivo."""
+    from acinotes.train_lora import IGNORAR, construir_ejemplo, posiciones_a_conservar
+
+    for n_prompt in (1, 5, 40):
+        for n_nota in (1, 2, 17):
+            ejemplo = construir_ejemplo(list(range(n_prompt)), list(range(100, 100 + n_nota)), 1000)
+            k = posiciones_a_conservar([ejemplo["labels"]])
+            objetivo = ejemplo["labels"][-k:][1:]
+            assert [e for e in objetivo if e != IGNORAR] == list(range(100, 100 + n_nota))
+
+
+def test_primer_token_tras_marca_con_plantilla_falsa():
+    """El token de fin es el que la plantilla pone tras la respuesta, no el primero de la lista."""
+    from acinotes.chat_tokens import MARCA_RESPUESTA, comprobar_detiene, primer_token_tras_marca
+
+    # Plantilla tipo Qwen y un "tokenizador" falso que reconoce las marcas especiales.
+    texto = f"<|im_start|>user\nHola<|im_end|>\n<|im_start|>assistant\n{MARCA_RESPUESTA}<|im_end|>\n"
+    vocabulario = {"<|im_end|>": 248046, "\n": 198}
+
+    def tokenizar(t):
+        ids = []
+        while t:
+            for pieza, numero in vocabulario.items():
+                if t.startswith(pieza):
+                    ids.append(numero)
+                    t = t[len(pieza):]
+                    break
+            else:
+                raise AssertionError(f"texto inesperado: {t!r}")
+        return ids
+
+    id_fin = primer_token_tras_marca(texto, MARCA_RESPUESTA, tokenizar)
+    assert id_fin == 248046                                   # <|im_end|>, no <|endoftext|>
+    comprobar_detiene(id_fin, [248044, 248046])               # está entre los de parada: bien
+    with pytest.raises(ValueError):
+        comprobar_detiene(id_fin, [248044])                   # si no detiene: error claro
+    with pytest.raises(ValueError):
+        primer_token_tras_marca("sin la respuesta", MARCA_RESPUESTA, tokenizar)

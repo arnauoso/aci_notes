@@ -108,12 +108,19 @@ def test_fila_coste_local_y_api():
     local = fila_coste("E1", "r", registros, {"modelo": {"backend": "hf_local"}}, None)
     assert local["latencia_mediana_s"] == 20 and local["horas_gpu"] == pytest.approx(90 / 3600)
     assert local["coste_por_nota"] is None and "gratuita" in local["nota_coste"]
+    assert local["coste_equivalente_por_nota"] is None          # sin precio de GPU
+    con_precio = fila_coste("E1", "r", registros, {"modelo": {"backend": "hf_local"}}, None, 0.36)
+    # media 30 s por nota -> 30 / 3600 h × 0,36 $/h = 0,003 $
+    assert con_precio["coste_gpu_por_nota"] == pytest.approx(0.003)
+    assert con_precio["coste_equivalente_por_nota"] == pytest.approx(0.003)
+    assert con_precio["coste_equivalente_fuente"] == "gpu alquilada"
 
     for registro, coste in zip(registros, (0.01, 0.02, 0.03)):
         registro["cost"] = coste
     api = fila_coste("E7", "r", registros, {"modelo": {"backend": "vertex"}, "moneda": "USD"}, 0.5)
     assert api["coste_por_1000_notas"] == pytest.approx(20.0) and api["horas_gpu"] is None
     assert api["coste_evaluacion_total"] == 0.5 and api["moneda"] == "USD"
+    assert api["coste_equivalente_por_nota"] == pytest.approx(0.02) and api["coste_gpu_por_nota"] is None
 
 
 # --- configuración ----------------------------------------------------------

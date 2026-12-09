@@ -237,12 +237,15 @@ def _media(valores: list) -> float | None:
 
 
 def fila_coste(experimento: str, run_id: str, registros: list[dict], meta: dict,
-               coste_evaluacion: float | None) -> dict:
+               coste_evaluacion: float | None, precio_gpu_hora: float | None = None) -> dict:
     """Una fila de T5 a partir de las notas generadas (predictions.jsonl) y su meta.json.
 
     - latencia: MEDIANA de segundos por nota (sección 8); statistics.median es de serie.
     - coste por nota: media del campo `cost` de cada registro (API); None si no hay precio.
     - modelos locales sin precio (Colab gratuito): horas de GPU y "no aplica (gratuito)".
+    - coste equivalente por nota (para comparar todos en el mismo eje, gráfico G6):
+      el de la API si lo hay; en local, segundos medios por nota / 3600 × precio_gpu_hora
+      (prices.yaml > gpu: lo que costaría alquilar la GPU). None si no hay precio.
     """
     segundos = [r["seconds"] for r in registros]
     costes = [r.get("cost") for r in registros]
@@ -254,6 +257,10 @@ def fila_coste(experimento: str, run_id: str, registros: list[dict], meta: dict,
         nota_coste = "no aplica (GPU gratuita de Colab)"
     else:
         nota_coste = "sin precio en prices.yaml"
+    coste_gpu = None
+    if local and precio_gpu_hora is not None and segundos:
+        coste_gpu = statistics.mean(segundos) / 3600 * precio_gpu_hora
+    coste_equivalente = coste_nota if coste_nota is not None else coste_gpu
     return {
         "experimento": experimento,
         "run_id": run_id,
@@ -273,6 +280,10 @@ def fila_coste(experimento: str, run_id: str, registros: list[dict], meta: dict,
         "coste_evaluacion_total": coste_evaluacion,
         "moneda": (meta.get("moneda") or "") if coste_nota is not None or coste_evaluacion else "",
         "nota_coste": nota_coste,
+        "coste_gpu_por_nota": coste_gpu,
+        "coste_equivalente_por_nota": coste_equivalente,
+        "coste_equivalente_fuente": ("api" if coste_nota is not None
+                                     else "gpu alquilada" if coste_gpu is not None else ""),
     }
 
 
@@ -291,14 +302,18 @@ def coste_evaluacion(cfg: dict, run_id: str, metricas: list[str]) -> float | Non
 
 
 def tabla_t5(cfg: dict, elegidas: dict, metricas: list[str]) -> list[dict]:
-    """T5: coste y latencia por nota de cada experimento."""
+    """T5: coste y latencia por nota de cada experimento.
+
+    El precio de la GPU sale de prices.yaml > gpu > colab_t4 > por_hora (null = sin precio).
+    """
+    precio_gpu_hora = (cfg["prices"].get("gpu") or {}).get("colab_t4", {}).get("por_hora")
     filas = []
     for experimento, run_id in elegidas.items():
         carpeta = ruta(cfg, "predicciones") / run_id
         with open(carpeta / "meta.json", encoding="utf-8") as f:
             meta = json.load(f)
         filas.append(fila_coste(experimento, run_id, leer_predicciones(carpeta), meta,
-                                coste_evaluacion(cfg, run_id, metricas)))
+                                coste_evaluacion(cfg, run_id, metricas), precio_gpu_hora))
     return filas
 
 
@@ -355,6 +370,7 @@ def generar_tablas(cfg: dict, split: str = "valid") -> Path:
     guardar_csv(carpeta / "metricas_largo.csv", filas)
     guardar_csv(carpeta / "ejecuciones.csv",
                 [{"experimento": e, "run_id": r} for e, r in elegidas.items()])
+    copiar_t6(cfg, split, carpeta)
     with open(carpeta / "meta.json", "w", encoding="utf-8") as f:
         json.dump({"split": split, "fecha": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                    "ejecuciones": elegidas, "sin_ejecucion": faltan, "avisos": avisos,
@@ -362,6 +378,21 @@ def generar_tablas(cfg: dict, split: str = "valid") -> Path:
                   f, indent=2, ensure_ascii=False)
     print(f"Tablas en: {carpeta}")
     return carpeta
+
+
+def copiar_t6(cfg: dict, split: str, carpeta: Path) -> None:
+    """Copia T6 (F8) de la anotación más reciente del split, si ya se calculó.
+
+    T6 no se calcula aquí: sale de las hojas de anotación (annotation.py > calcular_t6).
+    Se copia para que cada carpeta de tablas esté completa y el notebook 07 dibuje G5.
+    """
+    base = ruta(cfg, "anotaciones")
+    anotaciones = sorted(base.glob(f"{split}__*")) if base.exists() else []
+    if anotaciones and (anotaciones[-1] / "T6.csv").exists():
+        for nombre in ("T6.csv", "T6_confusion.csv"):
+            if (anotaciones[-1] / nombre).exists():
+                (carpeta / nombre).write_bytes((anotaciones[-1] / nombre).read_bytes())
+        print(f"  T6 copiada de {anotaciones[-1].name}")
 
 
 def leer_tabla(carpeta: Path, nombre: str) -> list[dict]:

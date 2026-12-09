@@ -121,3 +121,61 @@ def test_hf_local_compila(cfg):
     """hf_local no se puede ejecutar sin GPU; al menos se comprueba que no tiene errores de sintaxis."""
     fichero = Path(cfg["raiz"]) / "src" / "acinotes" / "backends" / "hf_local.py"
     py_compile.compile(str(fichero), doraise=True)
+
+
+# --- generar_completo: empezar, reanudar o no hacer nada ---------------------
+def _fila(run_id, n, limite=None, adaptador=None, experimento="E1", split="valid"):
+    return {"run_id": run_id, "experimento": experimento, "split": split, "n_notas": n,
+            "limite": limite, "adaptador": adaptador, "backend_forzado": None}
+
+
+def test_elegir_accion():
+    from acinotes.generate import elegir_accion
+
+    antigua = _fila("valid__zeroshot__m__v__20261201T1000Z", 3, limite=3)     # prueba de F1
+    assert elegir_accion([antigua], "E1", "valid", 20) == ("empezar", None)
+    medias = [_fila("valid__zeroshot__m__v__20261202T1000Z", 7),
+              _fila("valid__zeroshot__m__v__20261203T1000Z", 12)]
+    accion, fila = elegir_accion([antigua] + medias, "E1", "valid", 20)
+    assert accion == "reanudar" and fila["n_notas"] == 12                       # la más reciente
+    completa = _fila("valid__zeroshot__m__v__20261201T0900Z", 20)
+    accion, fila = elegir_accion(medias + [completa], "E1", "valid", 20)
+    assert accion == "completo" and fila is completa
+    # Otro split u otro experimento no cuentan.
+    assert elegir_accion([completa], "E1", "test1", 40)[0] == "empezar"
+    assert elegir_accion([completa], "E3", "valid", 20)[0] == "empezar"
+
+
+def test_elegir_accion_distingue_adaptadores():
+    from acinotes.generate import elegir_accion, huella_adaptador
+
+    viejo = "/content/drive/MyDrive/aci_notes/adapters/train__lora__m__r16__20261204T1758Z/mejor"
+    nuevo = "/content/drive/MyDrive/aci_notes/adapters/train__lora__m__r16__20261205T1700Z/mejor"
+    # El mismo adaptador visto desde la carpeta compartida (otra cuenta de Colab).
+    nuevo_compartido = "/content/drive/.shortcut-targets-by-id/1V9Z/aci_notes/adapters/train__lora__m__r16__20261205T1700Z/mejor"
+    assert huella_adaptador(nuevo) == huella_adaptador(nuevo_compartido)
+    hecha_con_viejo = _fila("valid__lora__m__v__20261204T2000Z", 20, adaptador=viejo, experimento="E6")
+    assert elegir_accion([hecha_con_viejo], "E6", "valid", 20, adaptador=nuevo)[0] == "empezar"
+    hecha_con_nuevo = _fila("valid__lora__m__v__20261205T2059Z", 20, adaptador=nuevo_compartido, experimento="E6")
+    assert elegir_accion([hecha_con_viejo, hecha_con_nuevo], "E6", "valid", 20, adaptador=nuevo)[0] == "completo"
+
+
+def test_generar_completo_de_principio_a_fin(cfg_con_datos_falsos, capsys):
+    from acinotes.generate import generar_completo
+
+    cfg = cfg_con_datos_falsos
+    carpeta = generar_completo(cfg, "EX1", "valid")              # empieza
+    assert "empiezo una nueva" in capsys.readouterr().out
+    total = len(leer_predicciones(carpeta))
+    assert total == 9
+
+    # Simular que la sesión se cortó: quedan solo 4 notas.
+    fichero = carpeta / "predictions.jsonl"
+    lineas = fichero.read_text(encoding="utf-8").splitlines(keepends=True)
+    fichero.write_text("".join(lineas[:4]), encoding="utf-8")
+    assert generar_completo(cfg, "EX1", "valid") == carpeta      # reanuda la misma carpeta
+    assert "reanudo" in capsys.readouterr().out
+    assert len(leer_predicciones(carpeta)) == 9
+
+    generar_completo(cfg, "EX1", "valid")                        # ya completo: no hace nada
+    assert "No hago nada" in capsys.readouterr().out

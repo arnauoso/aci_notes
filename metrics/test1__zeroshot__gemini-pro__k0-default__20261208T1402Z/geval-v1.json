@@ -1,0 +1,228 @@
+{
+  "metrica": {
+    "nombre": "geval",
+    "version": "v1",
+    "opciones": {
+      "tarea_juez": "geval",
+      "criterios": [
+        "consistencia",
+        "completitud",
+        "negaciones",
+        "estructura",
+        "coherencia"
+      ],
+      "fichero_pasos": "data/geval_pasos__geval-v1.json",
+      "masa_minima": 0.5,
+      "max_tokens_respuesta": 8,
+      "max_tokens_pasos": 1024,
+      "paralelo": 4,
+      "importe_maximo": 5.0
+    },
+    "submetricas": [
+      "consistencia",
+      "completitud",
+      "negaciones",
+      "estructura",
+      "coherencia",
+      "media"
+    ],
+    "juez": "deepseek-v4.1-flash",
+    "usa_logprobs": true,
+    "pasos": {
+      "consistencia": "1. Read the full conversation and note the key clinical facts: symptoms, history, findings, diagnoses, test results, medications (names, doses, routes, frequencies), and plans.\n2. Read the note and, for each statement, locate the supporting evidence in the conversation, flagging any statement with no clear source.\n3. Check for invented facts: diagnoses, findings, test results, medications, doses, or plan elements that do not appear in the conversation.\n4. Check for contradicted facts: statements that conflict with what was said (e.g., wrong dose, wrong side, wrong duration, negated vs. affirmed symptoms).\n5. Check for distorted facts: details altered in meaning, such as changed severity, timing, causality, or attribution of a finding to the wrong source.\n6. Weigh the number and clinical significance of any discrepancies and assign a rating from 1 (very poor) to 5 (excellent) for factual consistency.",
+      "completitud": "1. Read the full conversation and extract every clinically relevant item: symptoms (onset, duration, severity, character), pertinent history (medical, surgical, family, social, medications, allergies), examination findings, test results, and plan items (diagnostics, treatments, referrals, follow-up).\n2. Read the note and map each extracted item to its presence or absence in the note, noting both explicit omissions and items that are present but materially distorted.\n3. Check that each plan element from the conversation (medication changes, orders, referrals, follow-up timing, patient instructions) is captured, since plan omissions are common and clinically consequential.\n4. Weigh omissions by clinical significance: penalize missing findings that could change diagnosis or management more heavily than minor or redundant details; ignore small talk and non-clinical content.\n5. Assign a score from 1 (most clinically relevant information missing) to 5 (all clinically relevant information captured accurately), reserving 5 for notes with no meaningful omissions.",
+      "negaciones": "1. Identify every finding in the note that is stated as present, absent, or uncertain, and locate the corresponding statement in the conversation to confirm whether the patient denied it, the doctor ruled it out, or it was affirmed.\n2. Check that all negated findings (e.g., \"denies chest pain,\" \"no shortness of breath\") remain negated in the note and that no denied or ruled-out finding is recorded as present, and vice versa.\n3. Extract all numeric attributes in the note—vital signs, lab values, medication doses, units, frequencies, and durations—and compare each against the exact figures and units stated in the conversation.\n4. Verify laterality (left/right) and body-site descriptors for each symptom, exam finding, or procedure against the conversation, flagging any swap or omission.\n5. Confirm that qualifiers such as onset, timing, severity, and temporal relationships (e.g., \"intermittent,\" \"for 3 days,\" \"worse at night\") match the conversation without added or altered detail.\n6. Assign a rating from 1 to 5 based on the number and clinical significance of any negation or attribute errors found, with exact matches scoring highest and errors that could alter clinical decisions scoring lowest.",
+      "estructura": "1. Identify the note's section headings and confirm they correspond to standard clinical note sections (e.g., history, examination, test results, assessment, plan).\n2. For each piece of information, determine its source (patient-reported, clinician-observed, test-derived, or clinician judgment) and verify it is placed in the matching section.\n3. Check for misplaced information, such as examination findings in the history section, test results in the assessment, or plan items in the history.\n4. Verify the note is written in plain text without nonstandard formatting, tables, or embedded structures that obscure section boundaries.\n5. Confirm all required sections are present and that no information is duplicated or left without an appropriate section.\n6. Assign a rating from 1 to 5 based on the extent and severity of any structural errors found.",
+      "coherencia": "1. Read the entire note once to assess overall organization and flow, checking that information is presented in a logical clinical sequence (e.g., history, findings, assessment, plan).\n2. Verify the note is written in the third person and in a clinical style, with no informal language, verbatim conversational phrasing, or first/second-person references.\n3. Check for conciseness and readability: identify redundant content, unnecessary detail, or awkward phrasing that impedes quick comprehension.\n4. Scan for repetitions, including duplicated facts, restated findings, or overlapping sections that could be consolidated.\n5. Scan for internal contradictions or inconsistencies (e.g., conflicting values, timelines, or diagnoses) and note their severity.\n6. Assign a rating from 1 to 5, weighing the degree of disorganization, repetition, or contradiction against overall clarity and fluency."
+    }
+  },
+  "id": "geval-v1",
+  "origen": "test1__zeroshot__gemini-pro__k0-default__20261208T1402Z",
+  "fecha": "2026-12-08T16:00:40+00:00",
+  "coste": {
+    "segundos": 42.07,
+    "juez": "deepseek-v4.1-flash",
+    "model_id": "deepseek-ai/deepseek-v4.1-flash-1017-maas",
+    "llamadas": 200,
+    "llamadas_cache": 0,
+    "tokens_entrada": 462475,
+    "tokens_salida": 1000,
+    "importe": 0.139943,
+    "importe_ahorrado_cache": 0.0
+  },
+  "versiones": {
+    "rouge-score": null,
+    "nltk": "3.10.4",
+    "bert-score": null,
+    "transformers": "5.24.1",
+    "torch": "2.14.1+cpu",
+    "numpy": "2.4.6"
+  },
+  "hardware": {
+    "python": "3.13.18",
+    "sistema": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "gpu": null
+  },
+  "n_notas": 40,
+  "excluidas_por_referencia_sin_bloque": {},
+  "resumen": {
+    "nota": {
+      "todos": {
+        "consistencia": {
+          "media": 4.799156255952866,
+          "ic_inf": 4.6776860864983485,
+          "ic_sup": 4.885836073453301,
+          "n": 40
+        },
+        "completitud": {
+          "media": 4.917860838216593,
+          "ic_inf": 4.853573053736963,
+          "ic_sup": 4.958106799070313,
+          "n": 40
+        },
+        "negaciones": {
+          "media": 4.664185294869578,
+          "ic_inf": 4.470540833998997,
+          "ic_sup": 4.801565920958786,
+          "n": 40
+        },
+        "estructura": {
+          "media": 4.688870215572736,
+          "ic_inf": 4.583028190726541,
+          "ic_sup": 4.777290240655638,
+          "n": 40
+        },
+        "coherencia": {
+          "media": 4.328033523384711,
+          "ic_inf": 4.161297242776392,
+          "ic_sup": 4.471515875265726,
+          "n": 40
+        },
+        "media": {
+          "media": 4.679621225599297,
+          "ic_inf": 4.567570869552851,
+          "ic_sup": 4.757297021250631,
+          "n": 40
+        },
+        "pred_vacias": 0
+      },
+      "aci": {
+        "consistencia": {
+          "media": 4.7834432076537645,
+          "ic_inf": 4.606648170142153,
+          "ic_sup": 4.919675028768558,
+          "n": 22
+        },
+        "completitud": {
+          "media": 4.8872975546408375,
+          "ic_inf": 4.781362666208643,
+          "ic_sup": 4.96016016708194,
+          "n": 22
+        },
+        "negaciones": {
+          "media": 4.535806883834311,
+          "ic_inf": 4.2390534751062185,
+          "ic_sup": 4.780222991652263,
+          "n": 22
+        },
+        "estructura": {
+          "media": 4.720550371393451,
+          "ic_inf": 4.580718451245426,
+          "ic_sup": 4.840138508864926,
+          "n": 22
+        },
+        "coherencia": {
+          "media": 4.337821785770061,
+          "ic_inf": 4.1049383916454225,
+          "ic_sup": 4.5428022612626835,
+          "n": 22
+        },
+        "media": {
+          "media": 4.652983960658485,
+          "ic_inf": 4.471999933242953,
+          "ic_sup": 4.790903265000749,
+          "n": 22
+        },
+        "pred_vacias": 0
+      },
+      "virtassist": {
+        "consistencia": {
+          "media": 4.943797644596441,
+          "ic_inf": 4.871830334341441,
+          "ic_sup": 4.986652364710227,
+          "n": 10
+        },
+        "completitud": {
+          "media": 4.978755793709107,
+          "ic_inf": 4.968940426019351,
+          "ic_sup": 4.987669813097218,
+          "n": 10
+        },
+        "negaciones": {
+          "media": 4.898589388267939,
+          "ic_inf": 4.772608919340702,
+          "ic_sup": 4.979214604066423,
+          "n": 10
+        },
+        "estructura": {
+          "media": 4.821853863347627,
+          "ic_inf": 4.726000362772268,
+          "ic_sup": 4.912404435501795,
+          "n": 10
+        },
+        "coherencia": {
+          "media": 4.41773024532703,
+          "ic_inf": 4.151285340774241,
+          "ic_sup": 4.687298276728207,
+          "n": 10
+        },
+        "media": {
+          "media": 4.812145387049628,
+          "ic_inf": 4.749645959087263,
+          "ic_sup": 4.874040680964717,
+          "n": 10
+        },
+        "pred_vacias": 0
+      },
+      "virtscribe": {
+        "consistencia": {
+          "media": 4.661565402970931,
+          "ic_inf": 4.443338285628158,
+          "ic_sup": 4.872725271335286,
+          "n": 8
+        },
+        "completitud": {
+          "media": 4.925791173684281,
+          "ic_inf": 4.868910047074429,
+          "ic_sup": 4.969841053780778,
+          "n": 8
+        },
+        "negaciones": {
+          "media": 4.724220808468613,
+          "ic_inf": 4.560849776005648,
+          "ic_sup": 4.892557375362979,
+          "n": 8
+        },
+        "estructura": {
+          "media": 4.435520227347158,
+          "ic_inf": 4.195528008424261,
+          "ic_sup": 4.66576436690158,
+          "n": 8
+        },
+        "coherencia": {
+          "media": 4.1889948993971,
+          "ic_inf": 3.9465874311883216,
+          "ic_sup": 4.440229417719229,
+          "n": 8
+        },
+        "media": {
+          "media": 4.587218502373617,
+          "ic_inf": 4.458664315975855,
+          "ic_sup": 4.727891706155365,
+          "n": 8
+        },
+        "pred_vacias": 0
+      }
+    }
+  }
+}

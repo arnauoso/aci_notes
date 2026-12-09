@@ -33,7 +33,7 @@ from acinotes.config import cargar_experimento, obtener_modelo, ruta
 from acinotes.costs import coste_llamada, precios_de
 from acinotes.data import cargar_split
 from acinotes.examples import ejemplos_para, ids_seleccion, seleccionar_ejemplos
-from acinotes.naming import crear_carpeta_ejecucion, crear_run_id
+from acinotes.naming import crear_carpeta_ejecucion, crear_run_id, separar_run_id
 from acinotes.postprocess import limpiar_salida
 from acinotes.prompts import construir_mensajes, huella_prompt
 from acinotes.provenance import commit_git, info_hardware, versiones_librerias
@@ -177,7 +177,8 @@ def leer_predicciones(carpeta: Path) -> list[dict]:
 def listar_ejecuciones(cfg: dict) -> list[dict]:
     """Todas las ejecuciones de predictions/, con su experimento, split y nº de notas.
 
-    Devuelve [{"run_id", "experimento", "split", "n_notas", "limite"}, ...] ordenado por run_id.
+    Devuelve [{"run_id", "experimento", "split", "n_notas", "limite", "adaptador",
+    "backend_forzado"}, ...] ordenado por run_id.
     Lee el meta.json de cada carpeta; las carpetas sin meta.json se ignoran.
     """
     ejecuciones = []
@@ -192,7 +193,8 @@ def listar_ejecuciones(cfg: dict) -> list[dict]:
             meta = json.load(f)
         ejecuciones.append({"run_id": carpeta.name, "experimento": meta["experimento"]["id"],
                             "split": meta["split"], "n_notas": len(leer_predicciones(carpeta)),
-                            "limite": meta.get("limite")})
+                            "limite": meta.get("limite"), "adaptador": meta.get("adaptador"),
+                            "backend_forzado": meta.get("backend_forzado")})
     return ejecuciones
 
 
@@ -318,3 +320,81 @@ def ejecutar_experimento(cfg: dict, id_experimento: str, split: str, limite: int
         # `finally` se ejecuta siempre, aunque haya un error: la GPU se libera igualmente.
         backend.liberar()
     return carpeta
+
+
+# ---------------------------------------------------------------------------
+# 4. Completar un experimento (empezar, reanudar o no hacer nada)
+# ---------------------------------------------------------------------------
+def huella_adaptador(adaptador: str | None) -> str | None:
+    """Identifica un adaptador por sus dos últimas carpetas: "<run_id del entrenamiento>/mejor".
+
+    La ruta completa cambia según quién la abra en Colab (la carpeta propia está en
+    /content/drive/MyDrive/..., la compartida en /content/drive/.shortcut-targets-by-id/...),
+    pero estas dos carpetas son siempre las mismas.
+    Path(...).parts (de pathlib) parte una ruta en sus carpetas.
+    """
+    if not adaptador:
+        return None
+    return "/".join(Path(adaptador).parts[-2:])
+
+
+def elegir_accion(ejecuciones: list[dict], id_experimento: str, split: str, total: int,
+                  adaptador: str | None = None, forzar_backend: str | None = None) -> tuple[str, dict | None]:
+    """Decide qué hacer con un experimento. Función pura (se prueba sin GPU).
+
+    Se miran solo las ejecuciones del mismo experimento y split, SIN límite (las pruebas
+    de pocas notas no cuentan), con el mismo adaptador y el mismo backend forzado.
+    Devuelve:
+        ("completo", fila)   ya hay una con todas las notas: no hacer nada
+        ("reanudar", fila)   hay alguna a medias: continuar la más reciente
+        ("empezar", None)    no hay ninguna
+    """
+    candidatas = [fila for fila in ejecuciones
+                  if fila["experimento"] == id_experimento and fila["split"] == split
+                  and not fila.get("limite")
+                  and huella_adaptador(fila.get("adaptador")) == huella_adaptador(adaptador)
+                  and fila.get("backend_forzado") == forzar_backend]
+    if not candidatas:
+        return "empezar", None
+    # La más reciente: el run_id acaba en la fecha (AAAAMMDDTHHMMZ), que ordenada como
+    # texto va de la más antigua a la más reciente.
+    def fecha(fila):
+        return separar_run_id(fila["run_id"])["stamp"]
+    completas = [fila for fila in candidatas if fila["n_notas"] >= total]
+    if completas:
+        return "completo", max(completas, key=fecha)
+    return "reanudar", max(candidatas, key=fecha)
+
+
+def generar_completo(cfg: dict, id_experimento: str, split: str = "valid",
+                     adaptador: str | None = None, forzar_backend: str | None = None) -> Path:
+    """Deja un experimento con TODAS las notas del split. Devuelve la carpeta de predicciones.
+
+    - Si ya hay una ejecución completa, no hace nada (no gasta GPU).
+    - Si hay una a medias (p. ej. se cortó la sesión de Colab), la reanuda.
+    - Si no hay ninguna, empieza una nueva.
+
+    Pensada para lanzar varias veces la misma celda hasta que todo esté hecho:
+        for e in ["E1", "E2", "E3"]:
+            generar_completo(cfg, e, "test1")
+    """
+    total = len(cargar_split(cfg, split))
+    accion, fila = elegir_accion(listar_ejecuciones(cfg), id_experimento, split, total,
+                                 adaptador, forzar_backend)
+    carpeta_base = ruta(cfg, "predicciones")
+    if accion == "completo":
+        print(f"{id_experimento} ({split}): ya está completo ({total} notas) en {fila['run_id']}. No hago nada.")
+        return carpeta_base / fila["run_id"]
+    if accion == "reanudar":
+        if adaptador and fila.get("adaptador") != adaptador:
+            # Mismo adaptador, pero abierto desde otra ruta (p. ej. otra cuenta de Colab):
+            # la reanudación exige la ruta guardada en meta.json.
+            raise ValueError(
+                f"{fila['run_id']} se empezó con el adaptador en '{fila.get('adaptador')}'. "
+                "Para reanudarla, pasa esa misma ruta (o continúa desde la misma cuenta de Colab).")
+        print(f"{id_experimento} ({split}): reanudo {fila['run_id']} ({fila['n_notas']} de {total} notas)")
+        return ejecutar_experimento(cfg, id_experimento, split, reanudar=fila["run_id"],
+                                    adaptador=adaptador, forzar_backend=forzar_backend)
+    print(f"{id_experimento} ({split}): no hay ninguna ejecución; empiezo una nueva")
+    return ejecutar_experimento(cfg, id_experimento, split, adaptador=adaptador,
+                                forzar_backend=forzar_backend)

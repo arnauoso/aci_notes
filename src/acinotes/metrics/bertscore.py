@@ -39,7 +39,12 @@ class MetricaBertScore(Metrica):
     def puntuar(self, predicciones: list[str], referencias: list[str]) -> list[dict]:
         # .score devuelve tres tensores (P, R, F) con un valor por pareja.
         # .tolist() (de torch) los convierte en listas normales de Python.
-        precision, recall, f1 = self.calculador.score(predicciones, referencias)
+        # OJO: .score() tiene su propio batch_size (64 por defecto) e ignora el que se dio al
+        # crear BERTScorer. Hay que pasárselo aquí; si no, procesa 64 notas a la vez y la T4
+        # se queda sin memoria (visto en Colab, 2026-12-03).
+        precision, recall, f1 = self.calculador.score(
+            predicciones, referencias, batch_size=self.opciones.get("lote", 1),
+        )
         return [
             {"precision": p, "recall": r, "f1": f}
             for p, r, f in zip(precision.tolist(), recall.tolist(), f1.tolist())

@@ -1,0 +1,53 @@
+# Anotación humana y validación de las métricas (fase F8, sección 8) [Equipo].
+#
+# Muestra (decidido en equipo, 2026-12-08): en cada subconjunto se eligen consultas al
+# azar y cada una se anota con `sistemas_por_consulta` sistemas distintos, de forma que
+# cada sistema aparece una vez por subconjunto. Con 9 sistemas: 3 consultas por
+# subconjunto × 3 sistemas = 27 notas, pero solo 9 diálogos que leer.
+
+# Experimentos que entran en la muestra (necesitan una ejecución completa del split).
+experimentos: [E1, E2, E3, E4, E5, E6, E7, E8, E9]
+sistemas_por_consulta: 3
+
+# Entidades: en `notas_entidades` de las notas, hasta `entidades_por_nota` entidades al
+# azar de las que el juez extrajo de la nota generada (repartidas por sistema y subconjunto).
+notas_entidades: 10
+entidades_por_nota: 15
+
+# Un fichero de anotación por persona (mismo contenido; se rellenan por separado).
+anotadores: [A, B]
+
+# Repeticiones del bootstrap para el intervalo del 95 % de cada rho de Spearman.
+bootstrap_repeticiones: 2000
+
+# Estados de una entidad: palabra del juez (entities.py) -> palabra de la hoja.
+estados:
+  supported: respaldada
+  inferred: inferida
+  contradicted: contradicha
+  not_found: no encontrada
+# Gravedad de un error: palabra del juez -> palabra de la hoja (la misma guía, sección 7.5).
+gravedades:
+  major: grave
+  minor: leve
+
+# Métricas automáticas que se comparan con la valoración humana (P5, gráfico G5).
+# medida = metrica.submetrica, como en T1.
+medidas_p5:
+  - rouge.rouge1
+  - rouge.rouge2
+  - rouge.rougeLsum
+  - bertscore.f1
+  - bleurt.bleurt
+  - length.ratio
+  - geval.media
+  - geval.consistencia
+  - entities.fidelidad
+  - entities.alucinacion
+  - entities.recall
+  - entities_weighted.alucinacion_ponderada
+  - entities_weighted.omision_ponderada
+
+# Valoraciones humanas con las que se comparan (media de los dos anotadores):
+#   media = media de los 5 criterios; consistencia = ¿inventa o contradice datos?
+referencias_humanas: [media, consistencia]

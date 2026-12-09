@@ -1,0 +1,10 @@
+codigo,consulta,experimento,run_id,file,subset,entidades
+N01,C1,E3,valid__fewshot__qwen3.5-4b__k3-nothink-4bit__20261207T1501Z,D2N073-virtscribe,virtscribe,True
+N02,C1,E6,valid__lora__qwen3.5-4b__k0-nothink-4bit__20261205T2059Z,D2N073-virtscribe,virtscribe,True
+N03,C1,E1,valid__zeroshot__qwen3.5-4b__k0-nothink-4bit__20261207T1441Z,D2N073-virtscribe,virtscribe,True
+N04,C2,E1,valid__zeroshot__qwen3.5-4b__k0-nothink-4bit__20261207T1441Z,D2N069-virtassist,virtassist,True
+N05,C2,E3,valid__fewshot__qwen3.5-4b__k3-nothink-4bit__20261207T1501Z,D2N069-virtassist,virtassist,True
+N06,C2,E6,valid__lora__qwen3.5-4b__k0-nothink-4bit__20261205T2059Z,D2N069-virtassist,virtassist,True
+N07,C3,E6,valid__lora__qwen3.5-4b__k0-nothink-4bit__20261205T2059Z,D2N087-aci,aci,True
+N08,C3,E1,valid__zeroshot__qwen3.5-4b__k0-nothink-4bit__20261207T1441Z,D2N087-aci,aci,True
+N09,C3,E3,valid__fewshot__qwen3.5-4b__k3-nothink-4bit__20261207T1501Z,D2N087-aci,aci,True

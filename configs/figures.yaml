@@ -1,0 +1,46 @@
+# Gráficos G1–G7 y matriz resumen (fase F7, sección 12) [Equipo].
+# Los gráficos NO calculan nada nuevo: leen las tablas de F6 (T1, T5 y, si existe, T6)
+# de reports/tablas/<split>__<fecha>/ y guardan las imágenes en su subcarpeta graficos/.
+
+# Formatos de salida: png (presentación, notebook) y pdf (vectorial, para el informe).
+formatos: [png, pdf]
+dpi: 200          # resolución del png (puntos por pulgada)
+
+# Nombres para mostrar de cada modelo (alias de models.yaml). Si falta, se usa el alias.
+nombres_modelos:
+  qwen3.5-4b: Qwen3.5-4B
+  gemini-pro: Gemini Pro
+
+# Medidas clave: un panel por medida en G1, G2, G3, G4, G6 y G7.
+#   medida = metrica.submetrica, como en T1 (p. ej. "bertscore.f1")
+#   mejor:  alto (más es mejor), bajo (menos es mejor) o uno (lo ideal es 1: ratio de longitud)
+medidas_clave:
+  - {medida: rouge.rouge1, etiqueta: "ROUGE-1", mejor: alto}
+  - {medida: geval.media, etiqueta: "G-Eval (media, 1–5)", mejor: alto}
+  - {medida: entities.alucinacion, etiqueta: "Alucinación (proporción)", mejor: bajo}
+
+# Columnas de la matriz resumen sistema × métrica (mapa de calor).
+matriz:
+  - {medida: rouge.rouge1, etiqueta: "ROUGE-1", mejor: alto}
+  - {medida: rouge.rouge2, etiqueta: "ROUGE-2", mejor: alto}
+  - {medida: rouge.rougeLsum, etiqueta: "ROUGE-Lsum", mejor: alto}
+  - {medida: bertscore.f1, etiqueta: "BERTScore F1", mejor: alto}
+  - {medida: bleurt.bleurt, etiqueta: "BLEURT", mejor: alto}
+  - {medida: length.ratio, etiqueta: "Longitud (ratio)", mejor: uno}
+  - {medida: geval.media, etiqueta: "G-Eval", mejor: alto}
+  - {medida: entities.fidelidad, etiqueta: "Fidelidad", mejor: alto}
+  - {medida: entities.alucinacion, etiqueta: "Alucinación", mejor: bajo}
+  - {medida: entities.recall, etiqueta: "Cobertura (recall)", mejor: alto}
+  - {medida: entities_weighted.alucinacion_ponderada, etiqueta: "Aluc. ponderada", mejor: bajo}
+  - {medida: entities_weighted.omision_ponderada, etiqueta: "Omisión ponderada", mejor: bajo}
+
+# Colores por familia de sistema (paleta categórica validada para daltonismo, en orden fijo:
+# azul, naranja, aguamarina, magenta oscuro; comprobada con todas las parejas). La familia sale de cada experimento:
+#   base = sin LoRA y sin thinking; thinking = modo think; lora = con adaptador.
+# Cada modelo grande tiene su propio color (clave = alias del modelo).
+colores:
+  base: "#257de0"
+  gemini-pro: "#f47230"
+  thinking: "#00b894"
+  lora: "#b5179e"
+  otro: "#666666"

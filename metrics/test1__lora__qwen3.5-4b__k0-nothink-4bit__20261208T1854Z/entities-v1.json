@@ -1,0 +1,287 @@
+{
+  "metrica": {
+    "nombre": "entities",
+    "version": "v1",
+    "opciones": {
+      "tarea_juez": "entidades",
+      "cobertura_dialogo": false,
+      "reintentos_json": 3,
+      "max_tokens_json": 8192,
+      "paralelo": 4,
+      "importe_maximo": 5.0
+    },
+    "submetricas": [
+      "fidelidad",
+      "alucinacion",
+      "alucinacion_no_encontrada",
+      "alucinacion_contradicha",
+      "precision",
+      "recall",
+      "f1",
+      "anclaje_referencia",
+      "cobertura_dialogo"
+    ],
+    "juez": "deepseek-v4.1-flash"
+  },
+  "id": "entities-v1",
+  "origen": "test1__lora__qwen3.5-4b__k0-nothink-4bit__20261208T1854Z",
+  "fecha": "2026-12-08T23:55:36+00:00",
+  "coste": {
+    "segundos": 220.75,
+    "juez": "deepseek-v4.1-flash",
+    "model_id": "deepseek-ai/deepseek-v4.1-flash-1017-maas",
+    "llamadas": 160,
+    "llamadas_cache": 80,
+    "tokens_entrada": 265666,
+    "tokens_salida": 163932,
+    "importe": 0.276418,
+    "importe_ahorrado_cache": 0.139025
+  },
+  "versiones": {
+    "rouge-score": null,
+    "nltk": "3.10.4",
+    "bert-score": null,
+    "transformers": "5.24.1",
+    "torch": "2.14.1+cpu",
+    "numpy": "2.4.6"
+  },
+  "hardware": {
+    "python": "3.13.18",
+    "sistema": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "gpu": null
+  },
+  "n_notas": 40,
+  "excluidas_por_referencia_sin_bloque": {},
+  "resumen": {
+    "nota": {
+      "todos": {
+        "fidelidad": {
+          "media": 0.8953667231502125,
+          "ic_inf": 0.8687625641118036,
+          "ic_sup": 0.9193030576382049,
+          "n": 40
+        },
+        "alucinacion": {
+          "media": 0.10463327684978738,
+          "ic_inf": 0.08069694236179514,
+          "ic_sup": 0.13123743588819645,
+          "n": 40
+        },
+        "alucinacion_no_encontrada": {
+          "media": 0.07876247245492987,
+          "ic_inf": 0.05362509222727199,
+          "ic_sup": 0.10579127610623387,
+          "n": 40
+        },
+        "alucinacion_contradicha": {
+          "media": 0.025870804394857512,
+          "ic_inf": 0.016897392785783266,
+          "ic_sup": 0.03617866964485047,
+          "n": 40
+        },
+        "precision": {
+          "media": 0.7668330968233199,
+          "ic_inf": 0.7273448314960611,
+          "ic_sup": 0.8009222435718248,
+          "n": 40
+        },
+        "recall": {
+          "media": 0.7787836912969184,
+          "ic_inf": 0.7241044724060918,
+          "ic_sup": 0.8285480979139168,
+          "n": 40
+        },
+        "f1": {
+          "media": 0.7615701095874999,
+          "ic_inf": 0.7212169561320773,
+          "ic_sup": 0.7972045667816765,
+          "n": 40
+        },
+        "anclaje_referencia": {
+          "media": 0.936904302535957,
+          "ic_inf": 0.9127448352269821,
+          "ic_sup": 0.9574828236104255,
+          "n": 40
+        },
+        "cobertura_dialogo": {
+          "media": null,
+          "ic_inf": null,
+          "ic_sup": null,
+          "n": 0
+        },
+        "pred_vacias": 0
+      },
+      "aci": {
+        "fidelidad": {
+          "media": 0.8806816397406478,
+          "ic_inf": 0.8350916370901477,
+          "ic_sup": 0.9191889682898705,
+          "n": 22
+        },
+        "alucinacion": {
+          "media": 0.11931836025935225,
+          "ic_inf": 0.0808110317101294,
+          "ic_sup": 0.16490836290985242,
+          "n": 22
+        },
+        "alucinacion_no_encontrada": {
+          "media": 0.08675125050251219,
+          "ic_inf": 0.050334209088206246,
+          "ic_sup": 0.13292977009794582,
+          "n": 22
+        },
+        "alucinacion_contradicha": {
+          "media": 0.032567109756840094,
+          "ic_inf": 0.019150034682605406,
+          "ic_sup": 0.04792918031712296,
+          "n": 22
+        },
+        "precision": {
+          "media": 0.7517756332093711,
+          "ic_inf": 0.697379539797073,
+          "ic_sup": 0.8028922027505669,
+          "n": 22
+        },
+        "recall": {
+          "media": 0.7825650899127639,
+          "ic_inf": 0.7107779566821405,
+          "ic_sup": 0.8476818182893788,
+          "n": 22
+        },
+        "f1": {
+          "media": 0.7558336582659415,
+          "ic_inf": 0.7024004495958842,
+          "ic_sup": 0.8036850440111791,
+          "n": 22
+        },
+        "anclaje_referencia": {
+          "media": 0.964900827742484,
+          "ic_inf": 0.9479901709557685,
+          "ic_sup": 0.9792298719395841,
+          "n": 22
+        },
+        "cobertura_dialogo": {
+          "media": null,
+          "ic_inf": null,
+          "ic_sup": null,
+          "n": 0
+        },
+        "pred_vacias": 0
+      },
+      "virtassist": {
+        "fidelidad": {
+          "media": 0.8993308168795974,
+          "ic_inf": 0.8641691008517227,
+          "ic_sup": 0.9348344608981803,
+          "n": 10
+        },
+        "alucinacion": {
+          "media": 0.10066918312040263,
+          "ic_inf": 0.0651655391018196,
+          "ic_sup": 0.13583089914827717,
+          "n": 10
+        },
+        "alucinacion_no_encontrada": {
+          "media": 0.08406349206349206,
+          "ic_inf": 0.04327301587301588,
+          "ic_sup": 0.12584246031746035,
+          "n": 10
+        },
+        "alucinacion_contradicha": {
+          "media": 0.016605691056910572,
+          "ic_inf": 0.0025,
+          "ic_sup": 0.030833333333333334,
+          "n": 10
+        },
+        "precision": {
+          "media": 0.7847860708682275,
+          "ic_inf": 0.728972729588198,
+          "ic_sup": 0.8380331035923141,
+          "n": 10
+        },
+        "recall": {
+          "media": 0.8093448762761319,
+          "ic_inf": 0.7608487670355499,
+          "ic_sup": 0.8584528129373865,
+          "n": 10
+        },
+        "f1": {
+          "media": 0.7932198226203729,
+          "ic_inf": 0.7490577290354928,
+          "ic_sup": 0.8341939677713237,
+          "n": 10
+        },
+        "anclaje_referencia": {
+          "media": 0.9081623120512573,
+          "ic_inf": 0.8478981384220353,
+          "ic_sup": 0.962166841133005,
+          "n": 10
+        },
+        "cobertura_dialogo": {
+          "media": null,
+          "ic_inf": null,
+          "ic_sup": null,
+          "n": 0
+        },
+        "pred_vacias": 0
+      },
+      "virtscribe": {
+        "fidelidad": {
+          "media": 0.9307955853647851,
+          "ic_inf": 0.9090380381795709,
+          "ic_sup": 0.9534632034632035,
+          "n": 8
+        },
+        "alucinacion": {
+          "media": 0.06920441463521487,
+          "ic_inf": 0.04653679653679654,
+          "ic_sup": 0.09096196182042908,
+          "n": 8
+        },
+        "alucinacion_no_encontrada": {
+          "media": 0.05016705831337578,
+          "ic_inf": 0.020520801262315275,
+          "ic_sup": 0.07981754290772632,
+          "n": 8
+        },
+        "alucinacion_contradicha": {
+          "media": 0.01903735632183908,
+          "ic_inf": 0.004464285714285714,
+          "ic_sup": 0.03807471264367816,
+          "n": 8
+        },
+        "precision": {
+          "media": 0.7857999042055451,
+          "ic_inf": 0.6769400301089535,
+          "ic_sup": 0.8642225356477605,
+          "n": 8
+        },
+        "recall": {
+          "media": 0.730183363879326,
+          "ic_inf": 0.5849786065729192,
+          "ic_sup": 0.8694934658744401,
+          "n": 8
+        },
+        "f1": {
+          "media": 0.7377832094306941,
+          "ic_inf": 0.6204638493226309,
+          "ic_sup": 0.8454538554688802,
+          "n": 8
+        },
+        "anclaje_referencia": {
+          "media": 0.8958413463238831,
+          "ic_inf": 0.8350241033518836,
+          "ic_sup": 0.9517669956634801,
+          "n": 8
+        },
+        "cobertura_dialogo": {
+          "media": null,
+          "ic_inf": null,
+          "ic_sup": null,
+          "n": 0
+        },
+        "pred_vacias": 0
+      }
+    }
+  }
+}

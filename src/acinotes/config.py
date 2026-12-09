@@ -40,6 +40,8 @@ FICHEROS_CONFIG = {
     "judge_prompts": "judge_prompts.yaml",
     "lora": "lora.yaml",
     "stats": "stats.yaml",
+    "figures": "figures.yaml",
+    "annotation": "annotation.yaml",
 }
 
 
@@ -275,6 +277,26 @@ def validar_config(cfg: dict) -> None:
     desconocidas = set(cfg["stats"]["metricas"]) - set(cfg["metrics"]["metricas"])
     if desconocidas:
         raise ErrorConfig(f"stats.yaml: métricas que no están en metrics.yaml: {desconocidas}")
+
+    # Gráficos: medidas con el sentido de "mejor" conocido.
+    _exigir_claves(cfg["figures"], ["formatos", "dpi", "medidas_clave", "matriz", "colores"], "figures.yaml")
+    for medida in cfg["figures"]["medidas_clave"] + cfg["figures"]["matriz"]:
+        _exigir_claves(medida, ["medida", "etiqueta", "mejor"], "figures.yaml (medida)")
+        if medida["mejor"] not in ("alto", "bajo", "uno"):
+            raise ErrorConfig(f"figures.yaml: mejor debe ser alto, bajo o uno ({medida['medida']})")
+        if "." not in medida["medida"]:
+            raise ErrorConfig(f"figures.yaml: la medida va como metrica.submetrica ({medida['medida']})")
+
+    # Anotación humana (F8).
+    anotacion = cfg["annotation"]
+    _exigir_claves(anotacion, ["experimentos", "sistemas_por_consulta", "notas_entidades",
+                               "entidades_por_nota", "anotadores", "estados", "gravedades",
+                               "medidas_p5", "referencias_humanas", "bootstrap_repeticiones"],
+                   "annotation.yaml")
+    if len(anotacion["anotadores"]) != 2:
+        raise ErrorConfig("annotation.yaml: anotadores debe tener exactamente 2 nombres")
+    if len(anotacion["experimentos"]) % anotacion["sistemas_por_consulta"]:
+        raise ErrorConfig("annotation.yaml: el nº de experimentos debe ser múltiplo de sistemas_por_consulta")
 
     # Un encabezado no puede pertenecer a dos bloques a la vez.
     vistos: dict[str, str] = {}

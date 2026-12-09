@@ -1,0 +1,443 @@
+pregunta,a,b,metrica,submetrica,n,media_a,media_b,diferencia,estadistico,p,motivo,p_corregida,correccion,significativa
+P1,E1,E2,rouge,rouge1,0,,,,,,faltan E2,,holm,
+P1,E1,E3,rouge,rouge1,20,0.5532240095674359,0.605505247901824,0.05228123833438829,27.0,0.0023250579833984375,,0.0069751739501953125,holm,True
+P1,E2,E3,rouge,rouge1,0,,,,,,faltan E2,,holm,
+P1,E7,E8,rouge,rouge1,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,rouge,rouge1,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,rouge,rouge1,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,rouge,rouge1,0,,,,,,faltan E7,,holm,
+P2,E2,E8,rouge,rouge1,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,rouge,rouge1,0,,,,,,faltan E9,,holm,
+P3,E1,E4,rouge,rouge1,0,,,,,,faltan E4,,holm,
+P3,E3,E5,rouge,rouge1,0,,,,,,faltan E5,,holm,
+P4,E3,E6,rouge,rouge1,20,0.605505247901824,0.5790287410567664,-0.026476506845057708,61.0,0.10539817810058594,,0.21079635620117188,holm,False
+P4,E1,E6,rouge,rouge1,20,0.5532240095674359,0.5790287410567664,0.02580473148933058,79.0,0.34881019592285156,,0.34881019592285156,holm,False
+P1,E1,E2,rouge,rouge2,0,,,,,,faltan E2,,holm,
+P1,E1,E3,rouge,rouge2,20,0.23718057242119,0.29535903799635926,0.05817846557516935,24.0,0.0014324188232421875,,0.002864837646484375,holm,True
+P1,E2,E3,rouge,rouge2,0,,,,,,faltan E2,,holm,
+P1,E7,E8,rouge,rouge2,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,rouge,rouge2,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,rouge,rouge2,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,rouge,rouge2,0,,,,,,faltan E7,,holm,
+P2,E2,E8,rouge,rouge2,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,rouge,rouge2,0,,,,,,faltan E9,,holm,
+P3,E1,E4,rouge,rouge2,0,,,,,,faltan E4,,holm,
+P3,E3,E5,rouge,rouge2,0,,,,,,faltan E5,,holm,
+P4,E3,E6,rouge,rouge2,20,0.29535903799635926,0.3100961164445311,0.014737078448171823,74.0,0.26109886169433594,,0.26109886169433594,holm,False
+P4,E1,E6,rouge,rouge2,20,0.23718057242119,0.3100961164445311,0.07291554402334116,13.0,0.0001678466796875,,0.0005035400390625,holm,True
+P1,E1,E2,rouge,rougeL,0,,,,,,faltan E2,,holm,
+P1,E1,E3,rouge,rougeL,20,0.3310604701129423,0.3753143075294924,0.044253837416550076,37.0,0.009435653686523438,,0.028306961059570312,holm,True
+P1,E2,E3,rouge,rougeL,0,,,,,,faltan E2,,holm,
+P1,E7,E8,rouge,rougeL,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,rouge,rougeL,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,rouge,rougeL,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,rouge,rougeL,0,,,,,,faltan E7,,holm,
+P2,E2,E8,rouge,rougeL,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,rouge,rougeL,0,,,,,,faltan E9,,holm,
+P3,E1,E4,rouge,rougeL,0,,,,,,faltan E4,,holm,
+P3,E3,E5,rouge,rougeL,0,,,,,,faltan E5,,holm,
+P4,E3,E6,rouge,rougeL,20,0.3753143075294924,0.3679492662013654,-0.007365041328126977,91.0,0.6215133666992188,,0.6215133666992188,holm,False
+P4,E1,E6,rouge,rougeL,20,0.3310604701129423,0.3679492662013654,0.0368887960884231,56.0,0.069580078125,,0.13916015625,holm,False
+P1,E1,E2,rouge,rougeLsum,0,,,,,,faltan E2,,holm,
+P1,E1,E3,rouge,rougeLsum,20,0.5376687309688784,0.5912644338697868,0.053595702900908385,25.0,0.001689910888671875,,0.005069732666015625,holm,True
+P1,E2,E3,rouge,rougeLsum,0,,,,,,faltan E2,,holm,
+P1,E7,E8,rouge,rougeLsum,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,rouge,rougeLsum,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,rouge,rougeLsum,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,rouge,rougeLsum,0,,,,,,faltan E7,,holm,
+P2,E2,E8,rouge,rougeLsum,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,rouge,rougeLsum,0,,,,,,faltan E9,,holm,
+P3,E1,E4,rouge,rougeLsum,0,,,,,,faltan E4,,holm,
+P3,E3,E5,rouge,rougeLsum,0,,,,,,faltan E5,,holm,
+P4,E3,E6,rouge,rougeLsum,20,0.5912644338697868,0.5646853155289356,-0.02657911834085098,62.0,0.11398696899414062,,0.22797393798828125,holm,False
+P4,E1,E6,rouge,rougeLsum,20,0.5376687309688784,0.5646853155289356,0.027016584560057393,79.0,0.34881019592285156,,0.34881019592285156,holm,False
+P1,E1,E2,bertscore,precision,0,,,,,,faltan E2,,holm,
+P1,E1,E3,bertscore,precision,20,0.8914587467908859,0.8967355370521546,0.005276790261268616,55.0,0.06372261047363281,,0.12744522094726562,holm,False
+P1,E2,E3,bertscore,precision,0,,,,,,faltan E2,,holm,
+P1,E7,E8,bertscore,precision,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,bertscore,precision,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,bertscore,precision,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,bertscore,precision,0,,,,,,faltan E7,,holm,
+P2,E2,E8,bertscore,precision,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,bertscore,precision,0,,,,,,faltan E9,,holm,
+P3,E1,E4,bertscore,precision,0,,,,,,faltan E4,,holm,
+P3,E3,E5,bertscore,precision,0,,,,,,faltan E5,,holm,
+P4,E3,E6,bertscore,precision,20,0.8967355370521546,0.8894584238529205,-0.007277113199234009,50.0,0.039989471435546875,,0.11996841430664062,holm,False
+P4,E1,E6,bertscore,precision,20,0.8914587467908859,0.8894584238529205,-0.002000322937965393,99.0,0.8408222198486328,,0.8408222198486328,holm,False
+P1,E1,E2,bertscore,recall,0,,,,,,faltan E2,,holm,
+P1,E1,E3,bertscore,recall,20,0.8762663036584855,0.8929939657449723,0.016727662086486815,3.0,9.5367431640625e-06,,2.86102294921875e-05,holm,True
+P1,E2,E3,bertscore,recall,0,,,,,,faltan E2,,holm,
+P1,E7,E8,bertscore,recall,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,bertscore,recall,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,bertscore,recall,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,bertscore,recall,0,,,,,,faltan E7,,holm,
+P2,E2,E8,bertscore,recall,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,bertscore,recall,0,,,,,,faltan E9,,holm,
+P3,E1,E4,bertscore,recall,0,,,,,,faltan E4,,holm,
+P3,E3,E5,bertscore,recall,0,,,,,,faltan E5,,holm,
+P4,E3,E6,bertscore,recall,20,0.8929939657449723,0.8945624262094498,0.0015684604644775391,75.0,0.2773551940917969,,0.2773551940917969,holm,False
+P4,E1,E6,bertscore,recall,20,0.8762663036584855,0.8945624262094498,0.018296122550964355,5.0,1.9073486328125e-05,,3.814697265625e-05,holm,True
+P1,E1,E2,bertscore,f1,0,,,,,,faltan E2,,holm,
+P1,E1,E3,bertscore,f1,20,0.8837633073329926,0.8948140233755112,0.011050716042518616,8.0,4.76837158203125e-05,,0.0001430511474609375,holm,True
+P1,E2,E3,bertscore,f1,0,,,,,,faltan E2,,holm,
+P1,E7,E8,bertscore,f1,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,bertscore,f1,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,bertscore,f1,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,bertscore,f1,0,,,,,,faltan E7,,holm,
+P2,E2,E8,bertscore,f1,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,bertscore,f1,0,,,,,,faltan E9,,holm,
+P3,E1,E4,bertscore,f1,0,,,,,,faltan E4,,holm,
+P3,E3,E5,bertscore,f1,0,,,,,,faltan E5,,holm,
+P4,E3,E6,bertscore,f1,20,0.8948140233755112,0.8918925911188126,-0.0029214322566986084,72.0,0.2305126190185547,,0.2305126190185547,holm,False
+P4,E1,E6,bertscore,f1,20,0.8837633073329926,0.8918925911188126,0.008129283785820007,39.0,0.012079238891601562,,0.024158477783203125,holm,True
+P1,E1,E2,bleurt,bleurt,0,,,,,,faltan E2,,holm,
+P1,E1,E3,bleurt,bleurt,20,-0.49233217537403107,-0.37734430059790613,0.11498787477612496,17.0,0.0003948211669921875,,0.0011844635009765625,holm,True
+P1,E2,E3,bleurt,bleurt,0,,,,,,faltan E2,,holm,
+P1,E7,E8,bleurt,bleurt,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,bleurt,bleurt,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,bleurt,bleurt,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,bleurt,bleurt,0,,,,,,faltan E7,,holm,
+P2,E2,E8,bleurt,bleurt,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,bleurt,bleurt,0,,,,,,faltan E9,,holm,
+P3,E1,E4,bleurt,bleurt,0,,,,,,faltan E4,,holm,
+P3,E3,E5,bleurt,bleurt,0,,,,,,faltan E5,,holm,
+P4,E3,E6,bleurt,bleurt,20,-0.37734430059790613,-0.4286127932369709,-0.051268492639064786,66.0,0.15364646911621094,,0.15364646911621094,holm,False
+P4,E1,E6,bleurt,bleurt,20,-0.49233217537403107,-0.4286127932369709,0.06371938213706016,49.0,0.03623390197753906,,0.07246780395507812,holm,False
+P1,E1,E2,length,palabras_pred,0,,,,,,faltan E2,,holm,
+P1,E1,E3,length,palabras_pred,20,327.3,394.25,66.95,33.0,0.007184128373726576,,0.007184128373726576,holm,True
+P1,E2,E3,length,palabras_pred,0,,,,,,faltan E2,,holm,
+P1,E7,E8,length,palabras_pred,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,length,palabras_pred,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,length,palabras_pred,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,length,palabras_pred,0,,,,,,faltan E7,,holm,
+P2,E2,E8,length,palabras_pred,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,length,palabras_pred,0,,,,,,faltan E9,,holm,
+P3,E1,E4,length,palabras_pred,0,,,,,,faltan E4,,holm,
+P3,E3,E5,length,palabras_pred,0,,,,,,faltan E5,,holm,
+P4,E3,E6,length,palabras_pred,20,394.25,535.8,141.55,20.5,0.0016056115244718805,,0.003211223048943761,holm,True
+P4,E1,E6,length,palabras_pred,20,327.3,535.8,208.5,0.0,1.9073486328125e-06,,5.7220458984375e-06,holm,True
+P1,E1,E2,length,palabras_ref,0,,,,,,faltan E2,,holm,
+P1,E1,E3,length,palabras_ref,20,430.85,430.85,0.0,0.0,1.0,,1.0,holm,False
+P1,E2,E3,length,palabras_ref,0,,,,,,faltan E2,,holm,
+P1,E7,E8,length,palabras_ref,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,length,palabras_ref,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,length,palabras_ref,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,length,palabras_ref,0,,,,,,faltan E7,,holm,
+P2,E2,E8,length,palabras_ref,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,length,palabras_ref,0,,,,,,faltan E9,,holm,
+P3,E1,E4,length,palabras_ref,0,,,,,,faltan E4,,holm,
+P3,E3,E5,length,palabras_ref,0,,,,,,faltan E5,,holm,
+P4,E3,E6,length,palabras_ref,20,430.85,430.85,0.0,0.0,1.0,,1.0,holm,False
+P4,E1,E6,length,palabras_ref,20,430.85,430.85,0.0,0.0,1.0,,1.0,holm,False
+P1,E1,E2,length,ratio,0,,,,,,faltan E2,,holm,
+P1,E1,E3,length,ratio,20,0.8183503099114375,1.0171340858805733,0.19878377596913574,22.0,0.0010166168212890625,,0.001415252685546875,holm,True
+P1,E2,E3,length,ratio,0,,,,,,faltan E2,,holm,
+P1,E7,E8,length,ratio,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,length,ratio,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,length,ratio,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,length,ratio,0,,,,,,faltan E7,,holm,
+P2,E2,E8,length,ratio,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,length,ratio,0,,,,,,faltan E9,,holm,
+P3,E1,E4,length,ratio,0,,,,,,faltan E4,,holm,
+P3,E3,E5,length,ratio,0,,,,,,faltan E5,,holm,
+P4,E3,E6,length,ratio,20,1.0171340858805733,1.3812894674761496,0.3641553815955764,20.0,0.0007076263427734375,,0.001415252685546875,holm,True
+P4,E1,E6,length,ratio,20,0.8183503099114375,1.3812894674761496,0.5629391575647122,0.0,1.9073486328125e-06,,5.7220458984375e-06,holm,True
+P1,E1,E2,geval,consistencia,0,,,,,,faltan E2,,holm,
+P1,E1,E3,geval,consistencia,20,4.200331550862037,3.7823856313245883,-0.4179459195374483,46.0,0.026641845703125,,0.026641845703125,holm,True
+P1,E2,E3,geval,consistencia,0,,,,,,faltan E2,,holm,
+P1,E7,E8,geval,consistencia,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,geval,consistencia,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,geval,consistencia,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,geval,consistencia,0,,,,,,faltan E7,,holm,
+P2,E2,E8,geval,consistencia,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,geval,consistencia,0,,,,,,faltan E9,,holm,
+P3,E1,E4,geval,consistencia,0,,,,,,faltan E4,,holm,
+P3,E3,E5,geval,consistencia,0,,,,,,faltan E5,,holm,
+P4,E3,E6,geval,consistencia,20,3.7823856313245883,3.1133951625737444,-0.6689904687508446,32.0,0.00485992431640625,,0.0097198486328125,holm,True
+P4,E1,E6,geval,consistencia,20,4.200331550862037,3.1133951625737444,-1.086936388288293,8.0,4.76837158203125e-05,,0.0001430511474609375,holm,True
+P1,E1,E2,geval,completitud,0,,,,,,faltan E2,,holm,
+P1,E1,E3,geval,completitud,20,4.429427811306478,4.261602785247403,-0.16782502605907496,68.0,0.17685317993164062,,0.17685317993164062,holm,False
+P1,E2,E3,geval,completitud,0,,,,,,faltan E2,,holm,
+P1,E7,E8,geval,completitud,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,geval,completitud,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,geval,completitud,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,geval,completitud,0,,,,,,faltan E7,,holm,
+P2,E2,E8,geval,completitud,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,geval,completitud,0,,,,,,faltan E9,,holm,
+P3,E1,E4,geval,completitud,0,,,,,,faltan E4,,holm,
+P3,E3,E5,geval,completitud,0,,,,,,faltan E5,,holm,
+P4,E3,E6,geval,completitud,20,4.261602785247403,3.6227305263655714,-0.6388722588818317,13.0,0.0001678466796875,,0.0005035400390625,holm,True
+P4,E1,E6,geval,completitud,20,4.429427811306478,3.6227305263655714,-0.8066972849409065,15.0,0.0002613067626953125,,0.000522613525390625,holm,True
+P1,E1,E2,geval,negaciones,0,,,,,,faltan E2,,holm,
+P1,E1,E3,geval,negaciones,20,3.6836236790597128,3.3539491138701614,-0.32967456518955024,62.0,0.11398696899414062,,0.11398696899414062,holm,False
+P1,E2,E3,geval,negaciones,0,,,,,,faltan E2,,holm,
+P1,E7,E8,geval,negaciones,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,geval,negaciones,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,geval,negaciones,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,geval,negaciones,0,,,,,,faltan E7,,holm,
+P2,E2,E8,geval,negaciones,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,geval,negaciones,0,,,,,,faltan E9,,holm,
+P3,E1,E4,geval,negaciones,0,,,,,,faltan E4,,holm,
+P3,E3,E5,geval,negaciones,0,,,,,,faltan E5,,holm,
+P4,E3,E6,geval,negaciones,20,3.3539491138701614,2.5970640160447944,-0.7568850978253676,28.0,0.002712249755859375,,0.00542449951171875,holm,True
+P4,E1,E6,geval,negaciones,20,3.6836236790597128,2.5970640160447944,-1.086559663014918,7.0,3.62396240234375e-05,,0.0001087188720703125,holm,True
+P1,E1,E2,geval,estructura,0,,,,,,faltan E2,,holm,
+P1,E1,E3,geval,estructura,20,3.711227035694386,3.792057311036065,0.08083027534167893,96.0,0.7561664581298828,,0.7561664581298828,holm,False
+P1,E2,E3,geval,estructura,0,,,,,,faltan E2,,holm,
+P1,E7,E8,geval,estructura,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,geval,estructura,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,geval,estructura,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,geval,estructura,0,,,,,,faltan E7,,holm,
+P2,E2,E8,geval,estructura,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,geval,estructura,0,,,,,,faltan E9,,holm,
+P3,E1,E4,geval,estructura,0,,,,,,faltan E4,,holm,
+P3,E3,E5,geval,estructura,0,,,,,,faltan E5,,holm,
+P4,E3,E6,geval,estructura,20,3.792057311036065,2.8300944421744054,-0.9619628688616595,15.0,0.0002613067626953125,,0.0007839202880859375,holm,True
+P4,E1,E6,geval,estructura,20,3.711227035694386,2.8300944421744054,-0.8811325935199805,31.0,0.0042209625244140625,,0.008441925048828125,holm,True
+P1,E1,E2,geval,coherencia,0,,,,,,faltan E2,,holm,
+P1,E1,E3,geval,coherencia,20,3.6496930456882,3.9498465296159635,0.30015348392776336,54.0,0.058258056640625,,0.058258056640625,holm,False
+P1,E2,E3,geval,coherencia,0,,,,,,faltan E2,,holm,
+P1,E7,E8,geval,coherencia,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,geval,coherencia,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,geval,coherencia,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,geval,coherencia,0,,,,,,faltan E7,,holm,
+P2,E2,E8,geval,coherencia,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,geval,coherencia,0,,,,,,faltan E9,,holm,
+P3,E1,E4,geval,coherencia,0,,,,,,faltan E4,,holm,
+P3,E3,E5,geval,coherencia,0,,,,,,faltan E5,,holm,
+P4,E3,E6,geval,coherencia,20,3.9498465296159635,2.3571018094963767,-1.592744720119587,0.0,1.9073486328125e-06,,5.7220458984375e-06,holm,True
+P4,E1,E6,geval,coherencia,20,3.6496930456882,2.3571018094963767,-1.2925912361918237,6.0,2.6702880859375e-05,,5.340576171875e-05,holm,True
+P1,E1,E2,geval,media,0,,,,,,faltan E2,,holm,
+P1,E1,E3,geval,media,20,3.9348606245221633,3.8279682742188363,-0.10689235030332633,77.0,0.3117942810058594,,0.3117942810058594,holm,False
+P1,E2,E3,geval,media,0,,,,,,faltan E2,,holm,
+P1,E7,E8,geval,media,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,geval,media,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,geval,media,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,geval,media,0,,,,,,faltan E7,,holm,
+P2,E2,E8,geval,media,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,geval,media,0,,,,,,faltan E9,,holm,
+P3,E1,E4,geval,media,0,,,,,,faltan E4,,holm,
+P3,E3,E5,geval,media,0,,,,,,faltan E5,,holm,
+P4,E3,E6,geval,media,20,3.8279682742188363,2.904077191330978,-0.923891082887858,6.0,2.6702880859375e-05,,8.0108642578125e-05,holm,True
+P4,E1,E6,geval,media,20,3.9348606245221633,2.904077191330978,-1.0307834331911847,9.0,6.29425048828125e-05,,0.000125885009765625,holm,True
+P1,E1,E2,entities,fidelidad,0,,,,,,faltan E2,,holm,
+P1,E1,E3,entities,fidelidad,20,0.964366903419411,0.9345546540557967,-0.029812249363614197,40.0,0.02687559167118386,,0.05375118334236772,holm,False
+P1,E2,E3,entities,fidelidad,0,,,,,,faltan E2,,holm,
+P1,E7,E8,entities,fidelidad,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,entities,fidelidad,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,entities,fidelidad,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,entities,fidelidad,0,,,,,,faltan E7,,holm,
+P2,E2,E8,entities,fidelidad,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,entities,fidelidad,0,,,,,,faltan E9,,holm,
+P3,E1,E4,entities,fidelidad,0,,,,,,faltan E4,,holm,
+P3,E3,E5,entities,fidelidad,0,,,,,,faltan E5,,holm,
+P4,E3,E6,entities,fidelidad,20,0.9345546540557967,0.8335233993773828,-0.10103125467841383,43.0,0.03638546131456511,,0.05375118334236772,holm,False
+P4,E1,E6,entities,fidelidad,20,0.964366903419411,0.8335233993773828,-0.13084350404202802,27.0,0.006210256590449749,,0.018630769771349247,holm,True
+P1,E1,E2,entities,alucinacion,0,,,,,,faltan E2,,holm,
+P1,E1,E3,entities,alucinacion,20,0.03563309658058912,0.06544534594420331,0.029812249363614197,40.0,0.02687559167118386,,0.05375118334236772,holm,False
+P1,E2,E3,entities,alucinacion,0,,,,,,faltan E2,,holm,
+P1,E7,E8,entities,alucinacion,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,entities,alucinacion,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,entities,alucinacion,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,entities,alucinacion,0,,,,,,faltan E7,,holm,
+P2,E2,E8,entities,alucinacion,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,entities,alucinacion,0,,,,,,faltan E9,,holm,
+P3,E1,E4,entities,alucinacion,0,,,,,,faltan E4,,holm,
+P3,E3,E5,entities,alucinacion,0,,,,,,faltan E5,,holm,
+P4,E3,E6,entities,alucinacion,20,0.06544534594420331,0.16647660062261718,0.10103125467841383,43.0,0.03638546131456511,,0.05375118334236772,holm,False
+P4,E1,E6,entities,alucinacion,20,0.03563309658058912,0.16647660062261718,0.13084350404202802,27.0,0.006210256590449749,,0.018630769771349247,holm,True
+P1,E1,E2,entities,alucinacion_no_encontrada,0,,,,,,faltan E2,,holm,
+P1,E1,E3,entities,alucinacion_no_encontrada,20,0.012234311740890689,0.03711349146328052,0.024879179722389826,22.0,0.017378363446698287,,0.034756726893396574,holm,True
+P1,E2,E3,entities,alucinacion_no_encontrada,0,,,,,,faltan E2,,holm,
+P1,E7,E8,entities,alucinacion_no_encontrada,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,entities,alucinacion_no_encontrada,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,entities,alucinacion_no_encontrada,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,entities,alucinacion_no_encontrada,0,,,,,,faltan E7,,holm,
+P2,E2,E8,entities,alucinacion_no_encontrada,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,entities,alucinacion_no_encontrada,0,,,,,,faltan E9,,holm,
+P3,E1,E4,entities,alucinacion_no_encontrada,0,,,,,,faltan E4,,holm,
+P3,E3,E5,entities,alucinacion_no_encontrada,0,,,,,,faltan E5,,holm,
+P4,E3,E6,entities,alucinacion_no_encontrada,20,0.03711349146328052,0.13872211559722486,0.10160862413394434,37.0,0.034669963150986444,,0.034756726893396574,holm,True
+P4,E1,E6,entities,alucinacion_no_encontrada,20,0.012234311740890689,0.13872211559722486,0.12648780385633418,11.0,0.0053763555368267985,,0.016129066610480396,holm,True
+P1,E1,E2,entities,alucinacion_contradicha,0,,,,,,faltan E2,,holm,
+P1,E1,E3,entities,alucinacion_contradicha,20,0.023398784839698445,0.02833185448092281,0.004933069641224358,45.0,0.972125329731665,,1.0,holm,False
+P1,E2,E3,entities,alucinacion_contradicha,0,,,,,,faltan E2,,holm,
+P1,E7,E8,entities,alucinacion_contradicha,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,entities,alucinacion_contradicha,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,entities,alucinacion_contradicha,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,entities,alucinacion_contradicha,0,,,,,,faltan E7,,holm,
+P2,E2,E8,entities,alucinacion_contradicha,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,entities,alucinacion_contradicha,0,,,,,,faltan E9,,holm,
+P3,E1,E4,entities,alucinacion_contradicha,0,,,,,,faltan E4,,holm,
+P3,E3,E5,entities,alucinacion_contradicha,0,,,,,,faltan E5,,holm,
+P4,E3,E6,entities,alucinacion_contradicha,20,0.02833185448092281,0.027754485025392277,-0.0005773694555305309,64.0,0.8361116600929401,,1.0,holm,False
+P4,E1,E6,entities,alucinacion_contradicha,20,0.023398784839698445,0.027754485025392277,0.0043557001856938254,55.0,0.7764250047999479,,1.0,holm,False
+P1,E1,E2,entities,precision,0,,,,,,faltan E2,,holm,
+P1,E1,E3,entities,precision,20,0.8339469199167506,0.829676327175917,-0.004270592740833657,93.0,0.6742229461669922,,0.6742229461669922,holm,False
+P1,E2,E3,entities,precision,0,,,,,,faltan E2,,holm,
+P1,E7,E8,entities,precision,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,entities,precision,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,entities,precision,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,entities,precision,0,,,,,,faltan E7,,holm,
+P2,E2,E8,entities,precision,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,entities,precision,0,,,,,,faltan E9,,holm,
+P3,E1,E4,entities,precision,0,,,,,,faltan E4,,holm,
+P3,E3,E5,entities,precision,0,,,,,,faltan E5,,holm,
+P4,E3,E6,entities,precision,20,0.829676327175917,0.7284266214414581,-0.10124970573445893,22.5,0.003524498666948075,,0.00704899733389615,holm,True
+P4,E1,E6,entities,precision,20,0.8339469199167506,0.7284266214414581,-0.10552029847529258,17.0,0.001695889903397192,,0.005087669710191576,holm,True
+P1,E1,E2,entities,recall,0,,,,,,faltan E2,,holm,
+P1,E1,E3,entities,recall,20,0.858041470917696,0.8791306917812577,0.021089220863561787,44.0,0.21460188629190957,,0.21460188629190957,holm,False
+P1,E2,E3,entities,recall,0,,,,,,faltan E2,,holm,
+P1,E7,E8,entities,recall,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,entities,recall,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,entities,recall,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,entities,recall,0,,,,,,faltan E7,,holm,
+P2,E2,E8,entities,recall,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,entities,recall,0,,,,,,faltan E9,,holm,
+P3,E1,E4,entities,recall,0,,,,,,faltan E4,,holm,
+P3,E3,E5,entities,recall,0,,,,,,faltan E5,,holm,
+P4,E3,E6,entities,recall,20,0.8791306917812577,0.7815948394803993,-0.09753585230085834,8.0,0.0011841930356640954,,0.0035525791069922863,holm,True
+P4,E1,E6,entities,recall,20,0.858041470917696,0.7815948394803993,-0.07644663143729655,29.0,0.013859407821455453,,0.027718815642910906,holm,True
+P1,E1,E2,entities,f1,0,,,,,,faltan E2,,holm,
+P1,E1,E3,entities,f1,20,0.8421722992419408,0.8490287053343317,0.0068564060923909705,101.0,0.8983173370361328,,0.8983173370361328,holm,False
+P1,E2,E3,entities,f1,0,,,,,,faltan E2,,holm,
+P1,E7,E8,entities,f1,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,entities,f1,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,entities,f1,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,entities,f1,0,,,,,,faltan E7,,holm,
+P2,E2,E8,entities,f1,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,entities,f1,0,,,,,,faltan E9,,holm,
+P3,E1,E4,entities,f1,0,,,,,,faltan E4,,holm,
+P3,E3,E5,entities,f1,0,,,,,,faltan E5,,holm,
+P4,E3,E6,entities,f1,20,0.8490287053343317,0.7423257670462511,-0.1067029382880806,12.0,0.000133514404296875,,0.000400543212890625,holm,True
+P4,E1,E6,entities,f1,20,0.8421722992419408,0.7423257670462511,-0.09984653219568963,17.0,0.001695889903397192,,0.003391779806794384,holm,True
+P1,E1,E2,entities,anclaje_referencia,0,,,,,,faltan E2,,holm,
+P1,E1,E3,entities,anclaje_referencia,20,0.9256235834951015,0.9256235834951015,0.0,0.0,1.0,,1.0,holm,False
+P1,E2,E3,entities,anclaje_referencia,0,,,,,,faltan E2,,holm,
+P1,E7,E8,entities,anclaje_referencia,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,entities,anclaje_referencia,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,entities,anclaje_referencia,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,entities,anclaje_referencia,0,,,,,,faltan E7,,holm,
+P2,E2,E8,entities,anclaje_referencia,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,entities,anclaje_referencia,0,,,,,,faltan E9,,holm,
+P3,E1,E4,entities,anclaje_referencia,0,,,,,,faltan E4,,holm,
+P3,E3,E5,entities,anclaje_referencia,0,,,,,,faltan E5,,holm,
+P4,E3,E6,entities,anclaje_referencia,20,0.9256235834951015,0.9256235834951015,0.0,0.0,1.0,,1.0,holm,False
+P4,E1,E6,entities,anclaje_referencia,20,0.9256235834951015,0.9256235834951015,0.0,0.0,1.0,,1.0,holm,False
+P1,E1,E2,entities,cobertura_dialogo,0,,,,,,faltan E2,,holm,
+P1,E1,E3,entities,cobertura_dialogo,0,,,,,,,,holm,
+P1,E2,E3,entities,cobertura_dialogo,0,,,,,,faltan E2,,holm,
+P1,E7,E8,entities,cobertura_dialogo,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,entities,cobertura_dialogo,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,entities,cobertura_dialogo,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,entities,cobertura_dialogo,0,,,,,,faltan E7,,holm,
+P2,E2,E8,entities,cobertura_dialogo,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,entities,cobertura_dialogo,0,,,,,,faltan E9,,holm,
+P3,E1,E4,entities,cobertura_dialogo,0,,,,,,faltan E4,,holm,
+P3,E3,E5,entities,cobertura_dialogo,0,,,,,,faltan E5,,holm,
+P4,E3,E6,entities,cobertura_dialogo,0,,,,,,,,holm,
+P4,E1,E6,entities,cobertura_dialogo,0,,,,,,,,holm,
+P1,E1,E2,entities_weighted,alucinacion_ponderada,0,,,,,,faltan E2,,holm,
+P1,E1,E3,entities_weighted,alucinacion_ponderada,20,0.0698020327423253,0.08929256442340125,0.019490531681075948,75.0,0.42086289683963596,,0.42086289683963596,holm,False
+P1,E2,E3,entities_weighted,alucinacion_ponderada,0,,,,,,faltan E2,,holm,
+P1,E7,E8,entities_weighted,alucinacion_ponderada,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,entities_weighted,alucinacion_ponderada,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,entities_weighted,alucinacion_ponderada,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,entities_weighted,alucinacion_ponderada,0,,,,,,faltan E7,,holm,
+P2,E2,E8,entities_weighted,alucinacion_ponderada,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,entities_weighted,alucinacion_ponderada,0,,,,,,faltan E9,,holm,
+P3,E1,E4,entities_weighted,alucinacion_ponderada,0,,,,,,faltan E4,,holm,
+P3,E3,E5,entities_weighted,alucinacion_ponderada,0,,,,,,faltan E5,,holm,
+P4,E3,E6,entities_weighted,alucinacion_ponderada,20,0.08929256442340125,0.21389702560230797,0.12460446117890675,35.0,0.015755486091547432,,0.031510972183094864,holm,True
+P4,E1,E6,entities_weighted,alucinacion_ponderada,20,0.0698020327423253,0.21389702560230797,0.14409499285998273,26.0,0.005491205694554839,,0.016473617083664516,holm,True
+P1,E1,E2,entities_weighted,fidelidad_ponderada,0,,,,,,faltan E2,,holm,
+P1,E1,E3,entities_weighted,fidelidad_ponderada,20,0.9301979672576748,0.9107074355765988,-0.019490531681075944,75.0,0.42086289683963596,,0.42086289683963596,holm,False
+P1,E2,E3,entities_weighted,fidelidad_ponderada,0,,,,,,faltan E2,,holm,
+P1,E7,E8,entities_weighted,fidelidad_ponderada,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,entities_weighted,fidelidad_ponderada,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,entities_weighted,fidelidad_ponderada,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,entities_weighted,fidelidad_ponderada,0,,,,,,faltan E7,,holm,
+P2,E2,E8,entities_weighted,fidelidad_ponderada,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,entities_weighted,fidelidad_ponderada,0,,,,,,faltan E9,,holm,
+P3,E1,E4,entities_weighted,fidelidad_ponderada,0,,,,,,faltan E4,,holm,
+P3,E3,E5,entities_weighted,fidelidad_ponderada,0,,,,,,faltan E5,,holm,
+P4,E3,E6,entities_weighted,fidelidad_ponderada,20,0.9107074355765988,0.7861029743976922,-0.1246044611789068,35.0,0.015755486091547432,,0.031510972183094864,holm,True
+P4,E1,E6,entities_weighted,fidelidad_ponderada,20,0.9301979672576748,0.7861029743976922,-0.14409499285998273,26.0,0.005491205694554839,,0.016473617083664516,holm,True
+P1,E1,E2,entities_weighted,omision_ponderada,0,,,,,,faltan E2,,holm,
+P1,E1,E3,entities_weighted,omision_ponderada,20,0.2011258623845907,0.17472557136907735,-0.026400291015513378,65.0,0.3719737719646685,,0.3719737719646685,holm,False
+P1,E2,E3,entities_weighted,omision_ponderada,0,,,,,,faltan E2,,holm,
+P1,E7,E8,entities_weighted,omision_ponderada,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,entities_weighted,omision_ponderada,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,entities_weighted,omision_ponderada,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,entities_weighted,omision_ponderada,0,,,,,,faltan E7,,holm,
+P2,E2,E8,entities_weighted,omision_ponderada,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,entities_weighted,omision_ponderada,0,,,,,,faltan E9,,holm,
+P3,E1,E4,entities_weighted,omision_ponderada,0,,,,,,faltan E4,,holm,
+P3,E3,E5,entities_weighted,omision_ponderada,0,,,,,,faltan E5,,holm,
+P4,E3,E6,entities_weighted,omision_ponderada,20,0.17472557136907735,0.27949117831659676,0.10476560694751942,19.0,0.0037783360489364918,,0.011335008146809475,holm,True
+P4,E1,E6,entities_weighted,omision_ponderada,20,0.2011258623845907,0.27949117831659676,0.07836531593200605,45.0,0.0442084385246971,,0.0884168770493942,holm,False
+P1,E1,E2,entities_weighted,cobertura_ponderada,0,,,,,,faltan E2,,holm,
+P1,E1,E3,entities_weighted,cobertura_ponderada,20,0.7988741376154092,0.8252744286309227,0.026400291015513378,65.0,0.37191707936934015,,0.37191707936934015,holm,False
+P1,E2,E3,entities_weighted,cobertura_ponderada,0,,,,,,faltan E2,,holm,
+P1,E7,E8,entities_weighted,cobertura_ponderada,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,entities_weighted,cobertura_ponderada,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,entities_weighted,cobertura_ponderada,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,entities_weighted,cobertura_ponderada,0,,,,,,faltan E7,,holm,
+P2,E2,E8,entities_weighted,cobertura_ponderada,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,entities_weighted,cobertura_ponderada,0,,,,,,faltan E9,,holm,
+P3,E1,E4,entities_weighted,cobertura_ponderada,0,,,,,,faltan E4,,holm,
+P3,E3,E5,entities_weighted,cobertura_ponderada,0,,,,,,faltan E5,,holm,
+P4,E3,E6,entities_weighted,cobertura_ponderada,20,0.8252744286309227,0.7205088216834034,-0.1047656069475194,19.0,0.0037783360489364918,,0.011335008146809475,holm,True
+P4,E1,E6,entities_weighted,cobertura_ponderada,20,0.7988741376154092,0.7205088216834034,-0.07836531593200603,45.0,0.0442084385246971,,0.0884168770493942,holm,False
+P1,E1,E2,entities_weighted,alucinacion_ponderada_sens,0,,,,,,faltan E2,,holm,
+P1,E1,E3,entities_weighted,alucinacion_ponderada_sens,20,0.0977194936156473,0.10801890811458684,0.010299414498939518,85.0,0.6873736155096972,,0.6873736155096972,holm,False
+P1,E2,E3,entities_weighted,alucinacion_ponderada_sens,0,,,,,,faltan E2,,holm,
+P1,E7,E8,entities_weighted,alucinacion_ponderada_sens,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,entities_weighted,alucinacion_ponderada_sens,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,entities_weighted,alucinacion_ponderada_sens,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,entities_weighted,alucinacion_ponderada_sens,0,,,,,,faltan E7,,holm,
+P2,E2,E8,entities_weighted,alucinacion_ponderada_sens,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,entities_weighted,alucinacion_ponderada_sens,0,,,,,,faltan E9,,holm,
+P3,E1,E4,entities_weighted,alucinacion_ponderada_sens,0,,,,,,faltan E4,,holm,
+P3,E3,E5,entities_weighted,alucinacion_ponderada_sens,0,,,,,,faltan E5,,holm,
+P4,E3,E6,entities_weighted,alucinacion_ponderada_sens,20,0.10801890811458684,0.2508615569878058,0.14284264887321899,33.0,0.012595170865161685,,0.02519034173032337,holm,True
+P4,E1,E6,entities_weighted,alucinacion_ponderada_sens,20,0.0977194936156473,0.2508615569878058,0.1531420633721585,29.0,0.007907736601400244,,0.023723209804200732,holm,True
+P1,E1,E2,entities_weighted,omision_ponderada_sens,0,,,,,,faltan E2,,holm,
+P1,E1,E3,entities_weighted,omision_ponderada_sens,20,0.24511124376128138,0.21481194434467787,-0.030299299416603514,70.0,0.499656379643342,,0.499656379643342,holm,False
+P1,E2,E3,entities_weighted,omision_ponderada_sens,0,,,,,,faltan E2,,holm,
+P1,E7,E8,entities_weighted,omision_ponderada_sens,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,entities_weighted,omision_ponderada_sens,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,entities_weighted,omision_ponderada_sens,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,entities_weighted,omision_ponderada_sens,0,,,,,,faltan E7,,holm,
+P2,E2,E8,entities_weighted,omision_ponderada_sens,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,entities_weighted,omision_ponderada_sens,0,,,,,,faltan E9,,holm,
+P3,E1,E4,entities_weighted,omision_ponderada_sens,0,,,,,,faltan E4,,holm,
+P3,E3,E5,entities_weighted,omision_ponderada_sens,0,,,,,,faltan E5,,holm,
+P4,E3,E6,entities_weighted,omision_ponderada_sens,20,0.21481194434467787,0.3250961022449322,0.11028415790025425,25.0,0.008418773595809824,,0.025256320787429475,holm,True
+P4,E1,E6,entities_weighted,omision_ponderada_sens,20,0.24511124376128138,0.3250961022449322,0.07998485848365075,48.0,0.058573296793890506,,0.11714659358778101,holm,False
+P1,E1,E2,entities_weighted,graves_invento,0,,,,,,faltan E2,,holm,
+P1,E1,E3,entities_weighted,graves_invento,20,0.8,0.6,-0.2,14.5,0.6219214640569226,,0.6219214640569226,holm,False
+P1,E2,E3,entities_weighted,graves_invento,0,,,,,,faltan E2,,holm,
+P1,E7,E8,entities_weighted,graves_invento,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,entities_weighted,graves_invento,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,entities_weighted,graves_invento,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,entities_weighted,graves_invento,0,,,,,,faltan E7,,holm,
+P2,E2,E8,entities_weighted,graves_invento,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,entities_weighted,graves_invento,0,,,,,,faltan E9,,holm,
+P3,E1,E4,entities_weighted,graves_invento,0,,,,,,faltan E4,,holm,
+P3,E3,E5,entities_weighted,graves_invento,0,,,,,,faltan E5,,holm,
+P4,E3,E6,entities_weighted,graves_invento,20,0.6,1.45,0.85,23.0,0.11138794919700812,,0.33416384759102435,holm,False
+P4,E1,E6,entities_weighted,graves_invento,20,0.8,1.45,0.65,28.0,0.21304203033758418,,0.42608406067516835,holm,False
+P1,E1,E2,entities_weighted,graves_omision,0,,,,,,faltan E2,,holm,
+P1,E1,E3,entities_weighted,graves_omision,20,1.6,1.45,-0.15,33.0,0.6144507188423964,,1.0,holm,False
+P1,E2,E3,entities_weighted,graves_omision,0,,,,,,faltan E2,,holm,
+P1,E7,E8,entities_weighted,graves_omision,0,,,,,,"faltan E7, E8",,holm,
+P1,E7,E9,entities_weighted,graves_omision,0,,,,,,"faltan E7, E9",,holm,
+P1,E8,E9,entities_weighted,graves_omision,0,,,,,,"faltan E8, E9",,holm,
+P2,E1,E7,entities_weighted,graves_omision,0,,,,,,faltan E7,,holm,
+P2,E2,E8,entities_weighted,graves_omision,0,,,,,,"faltan E2, E8",,holm,
+P2,E3,E9,entities_weighted,graves_omision,0,,,,,,faltan E9,,holm,
+P3,E1,E4,entities_weighted,graves_omision,0,,,,,,faltan E4,,holm,
+P3,E3,E5,entities_weighted,graves_omision,0,,,,,,faltan E5,,holm,
+P4,E3,E6,entities_weighted,graves_omision,20,1.45,1.85,0.4,19.0,0.2075187621881297,,0.6225562865643891,holm,False
+P4,E1,E6,entities_weighted,graves_omision,20,1.6,1.85,0.25,64.5,0.5626838551946126,,1.0,holm,False

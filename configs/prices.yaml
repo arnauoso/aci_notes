@@ -33,9 +33,13 @@ api:
     fecha: 2026-12-02
     fuente: "https://cloud.google.com/model-garden/partner-models/pricing (gpt-oss-120b)"
 
-# Precio por hora de GPU en Colab.
+# Precio por hora de GPU, para poner los modelos locales en el mismo eje de coste que la API
+# (gráfico G6 y columna coste_equivalente_por_nota de T5). Colab gratuito no cobra nada:
+# es el precio que costaría alquilar la misma GPU (una T4) bajo demanda en Google Cloud.
+# Solo la GPU: no incluye la máquina virtual (CPU, memoria, disco), así que es un mínimo.
+# No incluye el entrenamiento de LoRA (se hace una vez): solo la generación de cada nota.
 gpu:
   colab_t4:
-    por_hora: null
-    fecha: null
-    fuente: null
+    por_hora: 0.35
+    fecha: 2026-12-07
+    fuente: "https://cloud.google.com/compute/gpus-pricing (NVIDIA T4, 1 GPU, bajo demanda, regiones de EE. UU.)"

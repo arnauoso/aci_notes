@@ -1,0 +1,234 @@
+{
+  "metrica": {
+    "nombre": "bleurt",
+    "version": "v1",
+    "opciones": {
+      "modelo": "Elron/bleurt-base-512",
+      "max_tokens": 512,
+      "lote": 8
+    },
+    "submetricas": [
+      "bleurt"
+    ],
+    "dispositivo": "cpu"
+  },
+  "id": "bleurt-v1",
+  "origen": "test1__fewshot__qwen3.5-4b__k3-nothink-4bit__20261208T1724Z",
+  "fecha": "2026-12-08T21:26:41+00:00",
+  "coste": {
+    "segundos": 256.11,
+    "importe": null
+  },
+  "versiones": {
+    "rouge-score": "0.1.2",
+    "nltk": "3.10.4",
+    "bert-score": "0.3.13",
+    "transformers": "4.57.6",
+    "torch": "2.14.1+cpu",
+    "numpy": "2.4.6"
+  },
+  "hardware": {
+    "python": "3.13.18",
+    "sistema": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "gpu": null
+  },
+  "n_notas": 40,
+  "excluidas_por_referencia_sin_bloque": {
+    "subjective": 0,
+    "objective_exam": 0,
+    "objective_results": 8,
+    "assessment_and_plan": 0
+  },
+  "resumen": {
+    "nota": {
+      "todos": {
+        "bleurt": {
+          "media": -0.4047228742390871,
+          "ic_inf": -0.44439354828558864,
+          "ic_sup": -0.3642723216209561,
+          "n": 40
+        },
+        "pred_vacias": 0
+      },
+      "aci": {
+        "bleurt": {
+          "media": -0.4742174744606018,
+          "ic_inf": -0.5124970004978505,
+          "ic_sup": -0.4297448178922588,
+          "n": 22
+        },
+        "pred_vacias": 0
+      },
+      "virtassist": {
+        "bleurt": {
+          "media": -0.2906000167131424,
+          "ic_inf": -0.3538362680375576,
+          "ic_sup": -0.22228528596460823,
+          "n": 10
+        },
+        "pred_vacias": 0
+      },
+      "virtscribe": {
+        "bleurt": {
+          "media": -0.35626629553735256,
+          "ic_inf": -0.4195620277896523,
+          "ic_sup": -0.29592539542354646,
+          "n": 8
+        },
+        "pred_vacias": 0
+      }
+    },
+    "subjective": {
+      "todos": {
+        "bleurt": {
+          "media": -0.47760654576122763,
+          "ic_inf": -0.5526483421772719,
+          "ic_sup": -0.408114991877228,
+          "n": 40
+        },
+        "pred_vacias": 0
+      },
+      "aci": {
+        "bleurt": {
+          "media": -0.5919039703228257,
+          "ic_inf": -0.6894969307732851,
+          "ic_sup": -0.488893811523237,
+          "n": 22
+        },
+        "pred_vacias": 0
+      },
+      "virtassist": {
+        "bleurt": {
+          "media": -0.29058917611837387,
+          "ic_inf": -0.36782873272895816,
+          "ic_sup": -0.2108539580926299,
+          "n": 10
+        },
+        "pred_vacias": 0
+      },
+      "virtscribe": {
+        "bleurt": {
+          "media": -0.39706034027040005,
+          "ic_inf": -0.5044181011617184,
+          "ic_sup": -0.2876593548804522,
+          "n": 8
+        },
+        "pred_vacias": 0
+      }
+    },
+    "objective_exam": {
+      "todos": {
+        "bleurt": {
+          "media": -0.2206732913851738,
+          "ic_inf": -0.37567555539309977,
+          "ic_sup": -0.08358687187545003,
+          "n": 40
+        },
+        "pred_vacias": 0
+      },
+      "aci": {
+        "bleurt": {
+          "media": -0.2618676857514815,
+          "ic_inf": -0.4691835190254179,
+          "ic_sup": -0.07041653343899688,
+          "n": 22
+        },
+        "pred_vacias": 0
+      },
+      "virtassist": {
+        "bleurt": {
+          "media": -0.1335904985666275,
+          "ic_inf": -0.2671689869835972,
+          "ic_sup": 0.0037110394239425366,
+          "n": 10
+        },
+        "pred_vacias": 0
+      },
+      "virtscribe": {
+        "bleurt": {
+          "media": -0.2162421979010105,
+          "ic_inf": -0.6289616944268346,
+          "ic_sup": 0.21009429981932043,
+          "n": 8
+        },
+        "pred_vacias": 0
+      }
+    },
+    "objective_results": {
+      "todos": {
+        "bleurt": {
+          "media": -0.5851740119978786,
+          "ic_inf": -0.9060346142272461,
+          "ic_sup": -0.2495561084942893,
+          "n": 32
+        },
+        "pred_vacias": 9
+      },
+      "aci": {
+        "bleurt": {
+          "media": -0.8319455322466398,
+          "ic_inf": -1.2835815988873178,
+          "ic_sup": -0.3589770695096569,
+          "n": 19
+        },
+        "pred_vacias": 8
+      },
+      "virtassist": {
+        "bleurt": {
+          "media": -0.3572672694921494,
+          "ic_inf": -0.7916557957977055,
+          "ic_sup": -0.04231412276625638,
+          "n": 10
+        },
+        "pred_vacias": 1
+      },
+      "virtscribe": {
+        "bleurt": {
+          "media": 0.21802314122517905,
+          "ic_inf": -0.08965569734573364,
+          "ic_sup": 0.5109955072402954,
+          "n": 3
+        },
+        "pred_vacias": 0
+      }
+    },
+    "assessment_and_plan": {
+      "todos": {
+        "bleurt": {
+          "media": -0.44039773307740687,
+          "ic_inf": -0.48454654548317194,
+          "ic_sup": -0.3938817643094808,
+          "n": 40
+        },
+        "pred_vacias": 0
+      },
+      "aci": {
+        "bleurt": {
+          "media": -0.4132699797099287,
+          "ic_inf": -0.4760761552236296,
+          "ic_sup": -0.34595361069183456,
+          "n": 22
+        },
+        "pred_vacias": 0
+      },
+      "virtassist": {
+        "bleurt": {
+          "media": -0.45942898392677306,
+          "ic_inf": -0.5238602069020272,
+          "ic_sup": -0.3962583684921265,
+          "n": 10
+        },
+        "pred_vacias": 0
+      },
+      "virtscribe": {
+        "bleurt": {
+          "media": -0.4912099912762642,
+          "ic_inf": -0.5962609440088272,
+          "ic_sup": -0.3784646399319172,
+          "n": 8
+        },
+        "pred_vacias": 0
+      }
+    }
+  }
+}

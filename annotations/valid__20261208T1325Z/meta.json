@@ -1,0 +1,60 @@
+{
+  "split": "valid",
+  "fecha": "2026-12-08T13:25:59+00:00",
+  "semilla": 42,
+  "ejecuciones": {
+    "E1": "valid__zeroshot__qwen3.5-4b__k0-nothink-4bit__20261207T1441Z",
+    "E3": "valid__fewshot__qwen3.5-4b__k3-nothink-4bit__20261207T1501Z",
+    "E6": "valid__lora__qwen3.5-4b__k0-nothink-4bit__20261205T2059Z"
+  },
+  "opciones": {
+    "experimentos": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9"
+    ],
+    "sistemas_por_consulta": 3,
+    "notas_entidades": 10,
+    "entidades_por_nota": 15,
+    "anotadores": [
+      "A",
+      "B"
+    ],
+    "bootstrap_repeticiones": 2000,
+    "estados": {
+      "supported": "respaldada",
+      "inferred": "inferida",
+      "contradicted": "contradicha",
+      "not_found": "no encontrada"
+    },
+    "gravedades": {
+      "major": "grave",
+      "minor": "leve"
+    },
+    "medidas_p5": [
+      "rouge.rouge1",
+      "rouge.rouge2",
+      "rouge.rougeLsum",
+      "bertscore.f1",
+      "bleurt.bleurt",
+      "length.ratio",
+      "geval.media",
+      "geval.consistencia",
+      "entities.fidelidad",
+      "entities.alucinacion",
+      "entities.recall",
+      "entities_weighted.alucinacion_ponderada",
+      "entities_weighted.omision_ponderada"
+    ],
+    "referencias_humanas": [
+      "media",
+      "consistencia"
+    ]
+  }
+}

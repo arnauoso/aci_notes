@@ -198,3 +198,66 @@ def kappa_cohen(etiquetas_1: list, etiquetas_2: list) -> dict:
         # Los dos usan siempre la misma única categoría: kappa no está definido.
         return {"kappa": None, "acuerdo": observado, "n": n}
     return {"kappa": (observado - esperado) / (1 - esperado), "acuerdo": observado, "n": n}
+
+
+def kappa_ponderada(etiquetas_1: list, etiquetas_2: list, categorias: list) -> dict:
+    """Kappa de Cohen ponderada cuadrática: para escalas ordenadas (p. ej. 1–5).
+
+    La kappa normal trata igual cualquier desacuerdo; aquí cuenta la distancia:
+    peso de un desacuerdo entre las categorías i y j = (i − j)² / (k − 1)², con k categorías.
+    Así, un 4 frente a un 5 pesa 1/16 y un 1 frente a un 5 pesa 1 (con k = 5).
+
+    kappa = 1 − (desacuerdo ponderado observado) / (desacuerdo ponderado esperado por azar)
+    `categorias` = la escala en orden (p. ej. [1, 2, 3, 4, 5]).
+    Devuelve {"kappa", "n"}; las parejas con None se quitan.
+    """
+    parejas = [(a, b) for a, b in zip(etiquetas_1, etiquetas_2) if a is not None and b is not None]
+    n, k = len(parejas), len(categorias)
+    if n == 0 or k < 2:
+        return {"kappa": None, "n": n}
+    posicion = {c: i for i, c in enumerate(categorias)}
+
+    def peso(i: int, j: int) -> float:
+        return (i - j) ** 2 / (k - 1) ** 2
+
+    observado = sum(peso(posicion[a], posicion[b]) for a, b in parejas) / n
+    # Esperado por azar: cada anotador elige con sus propias frecuencias, sin mirar al otro.
+    frec_1 = [sum(1 for a, _ in parejas if a == c) / n for c in categorias]
+    frec_2 = [sum(1 for _, b in parejas if b == c) / n for c in categorias]
+    esperado = sum(frec_1[i] * frec_2[j] * peso(i, j) for i in range(k) for j in range(k))
+    if esperado == 0:
+        return {"kappa": None, "n": n}
+    return {"kappa": 1 - observado / esperado, "n": n}
+
+
+def spearman_con_intervalo(x: list, y: list, repeticiones: int = 2000, confianza: float = 0.95,
+                           semilla: int = 42) -> dict:
+    """Spearman (ver spearman) con su intervalo de confianza por bootstrap.
+
+    Bootstrap: se repite `repeticiones` veces el cálculo con una muestra de las mismas
+    notas sacada al azar con reemplazo (numpy.random.default_rng(semilla).integers),
+    y el intervalo son los percentiles 2,5 y 97,5 de las rho obtenidas.
+    Devuelve {"rho", "p", "n", "ic_inf", "ic_sup"}.
+    """
+    import numpy as np
+    from scipy.stats import spearmanr
+
+    resultado = spearman(x, y)
+    parejas = [(float(a), float(b)) for a, b in zip(x, y) if a is not None and b is not None]
+    resultado.update({"ic_inf": None, "ic_sup": None})
+    if resultado["rho"] is None:
+        return resultado
+    datos = np.array(parejas)
+    generador = np.random.default_rng(semilla)
+    rhos = []
+    for _ in range(repeticiones):
+        muestra = datos[generador.integers(0, len(datos), len(datos))]
+        # Si una columna sale constante, rho no está definida (nan): se descarta.
+        if np.ptp(muestra[:, 0]) == 0 or np.ptp(muestra[:, 1]) == 0:
+            continue
+        rhos.append(spearmanr(muestra[:, 0], muestra[:, 1]).statistic)
+    if rhos:
+        alfa = (1 - confianza) / 2
+        resultado["ic_inf"] = float(np.quantile(rhos, alfa))
+        resultado["ic_sup"] = float(np.quantile(rhos, 1 - alfa))
+    return resultado

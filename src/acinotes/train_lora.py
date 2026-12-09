@@ -50,6 +50,7 @@ import math
 from datetime import datetime, timezone
 from pathlib import Path
 
+from acinotes.chat_tokens import comprobar_detiene, id_fin_de_turno, ids_parada
 from acinotes.config import obtener_modelo, ruta
 from acinotes.data import cargar_split
 from acinotes.generate import elegir_muestra
@@ -233,6 +234,29 @@ def comprobar_meta_compatible(meta_guardada: dict, meta_nueva: dict) -> None:
             raise ValueError(f"No se puede reanudar: '{clave}' ha cambiado respecto al original.")
 
 
+def posiciones_a_conservar(etiquetas_lote: list[list[int]]) -> int:
+    """Cuántas posiciones finales necesitan su "hoja de puntuaciones" para calcular la pérdida.
+
+    El modelo, en cada posición t, puntúa cuál será el token t+1. La pérdida solo cuenta
+    los tokens de la NOTA (etiqueta distinta de -100), que están al final. Si la nota
+    empieza en la posición i, hacen falta las puntuaciones desde la posición i-1 hasta
+    el final: longitud − i + 1 posiciones. El resto (la conversación) no se necesita.
+
+    Con varios ejemplos rellenados a la misma longitud, se toma el máximo.
+
+    Ejemplo: etiquetas [-100, -100, -100, 7, 8] (prompt de 3, nota de 2)
+        la nota empieza en i = 3; longitud 5 -> 5 − 3 + 1 = 3 posiciones (2, 3 y 4)
+    """
+    necesarias = 1
+    for etiquetas in etiquetas_lote:
+        # next(...) (de serie) da el primer i que cumple la condición; None si no hay.
+        inicio = next((i for i, e in enumerate(etiquetas) if e != IGNORAR), None)
+        if inicio is None:
+            continue                      # ejemplo sin nota: no aporta a la pérdida
+        necesarias = max(necesarias, len(etiquetas) - inicio + 1)
+    return necesarias
+
+
 # ---------------------------------------------------------------------------
 # 2. Inspección de módulos sin pesos ni GPU (hito H0 de F5)
 # ---------------------------------------------------------------------------
@@ -372,16 +396,123 @@ def _cargar_modelo_4bit(cfg_modelo: dict):
     return procesador, tokenizador, modelo, dtype
 
 
-def _id_fin(modelo, tokenizador) -> int:
-    """Primer token de fin del modelo (el que cierra el turno del asistente).
+def id_fin_para_entrenar(procesador, tokenizador, cfg_modelo: dict, modelo) -> int:
+    """Token que se pone al final de cada nota de entrenamiento: el de FIN DE TURNO.
 
-    generation_config.eos_token_id puede ser un número o una lista; si es lista, el primero
-    es el de fin de turno, que es el que la generación produce al acabar la nota.
+    Es el que el modelo escribe al terminar una respuesta cuando se le usa como chat (así
+    se genera E6). Antes se tomaba "el primero de la lista de parada", que en este modelo
+    es el de fin de documento: el modelo aprendía a acabar con el token equivocado.
+
+    Se usan las MISMAS funciones que la generación (chat_tokens.py) y se comprueba que el
+    token detiene la generación: si no, se para aquí, antes de gastar GPU entrenando.
     """
-    ids = modelo.generation_config.eos_token_id
-    if ids is None:
-        ids = tokenizador.eos_token_id
-    return ids[0] if isinstance(ids, (list, tuple)) else ids
+    formato = cfg_modelo.get("formato_contenido")
+    id_fin = id_fin_de_turno(procesador, tokenizador, formato)
+    comprobar_detiene(id_fin, ids_parada(modelo, procesador, tokenizador, formato))
+    # convert_ids_to_tokens (de transformers) traduce el número a su texto, para verlo.
+    print(f"Token de fin de turno: {id_fin} ({tokenizador.convert_ids_to_tokens(id_fin)!r})")
+    return id_fin
+
+
+def preparar_para_entrenar(modelo, gradient_checkpointing: bool = True) -> None:
+    """Prepara el modelo de 4 bits para entrenar LoRA, gastando la mínima memoria.
+
+    Hace lo mismo que la función estándar prepare_model_for_kbit_training (de peft) MENOS
+    un paso: esa función pasa a 32 bits todas las piezas que no están en 4 bits. En este
+    modelo eso incluye la tabla de palabras (~250.000 tokens) y partes del codificador de
+    visión, y costaba varios GB: la T4 se quedaba sin memoria. Aquí esas piezas se quedan
+    en 16 bits; lo que se entrena (LoRA) va en 32 bits (adaptador_a_32_bits).
+
+    Pasos:
+    1. Congelar: requires_grad = False (atributo de torch) en todos los pesos, para que el
+       entrenamiento no los cambie ni guarde gradientes de ellos.
+    2. Gradient checkpointing (gradient_checkpointing_enable, de transformers): no guarda
+       los resultados intermedios de cada capa; los recalcula cuando hacen falta.
+       Menos memoria a cambio de algo más de tiempo.
+    3. enable_input_require_grads (de transformers): con el modelo congelado y el
+       checkpointing activado, hace que los gradientes lleguen hasta las capas con LoRA.
+    """
+    for parametro in modelo.parameters():
+        parametro.requires_grad = False
+    if gradient_checkpointing:
+        modelo.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+        modelo.enable_input_require_grads()
+
+
+def adaptador_a_32_bits(modelo) -> int:
+    """Pasa a 32 bits los pesos que se entrenan (las matrices de LoRA) si no lo estaban.
+
+    La precisión mixta del Trainer (fp16=True) exige que lo entrenable esté en 32 bits;
+    si no, falla con "Attempting to unscale FP16 gradients". Las matrices de LoRA son
+    pequeñas (unos millones de números), así que esto apenas gasta memoria.
+    Devuelve cuántos tensores se han convertido (normalmente 0: peft ya los crea en 32 bits).
+    """
+    import torch
+
+    convertidos = 0
+    for parametro in modelo.parameters():
+        if parametro.requires_grad and parametro.dtype != torch.float32:
+            parametro.data = parametro.data.float()   # .float() (de torch) = a 32 bits
+            convertidos += 1
+    return convertidos
+
+
+def acepta_logits_to_keep(modelo) -> bool:
+    """¿Acepta el modelo la opción logits_to_keep (calcular puntuaciones solo al final)?
+
+    inspect.signature (de serie en Python) lee los parámetros de una función. Se mira el
+    modelo base (sin la capa de peft), que es el que hace el cálculo.
+    """
+    import inspect
+
+    base = modelo.get_base_model() if hasattr(modelo, "get_base_model") else modelo
+    return "logits_to_keep" in inspect.signature(base.forward).parameters
+
+
+def clase_entrenador_nota(Trainer):
+    """Devuelve un Trainer que calcula las puntuaciones SOLO sobre la parte de la nota.
+
+    Mismo resultado que el Trainer normal (las posiciones de la conversación tenían
+    etiqueta -100 y no contaban), pero sin crear la enorme tabla de puntuaciones de toda
+    la conversación: es lo que hacía quedarse sin memoria a la T4.
+
+    Se crea dentro de una función porque Trainer (de transformers) solo se importa
+    cuando hay GPU; "class X(Trainer)" crea una versión de Trainer con un método cambiado.
+    """
+    import torch
+    import torch.nn.functional as F
+
+    class EntrenadorNota(Trainer):
+        def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
+            etiquetas = inputs["labels"]
+            # 1. Cuántas posiciones finales hacen falta (función pura, probada sin GPU).
+            k = posiciones_a_conservar(etiquetas.tolist())
+            # 2. El modelo lee todo el texto, pero puntúa solo las k últimas posiciones.
+            salida = model(input_ids=inputs["input_ids"], attention_mask=inputs["attention_mask"],
+                           logits_to_keep=k)
+            puntuaciones = salida.logits
+            if puntuaciones.shape[1] != k:
+                raise RuntimeError(
+                    f"El modelo ha ignorado logits_to_keep ({puntuaciones.shape[1]} posiciones en vez "
+                    f"de {k}): este modelo no admite la mejora de memoria.")
+            # 3. Emparejar: la puntuación de la posición t se compara con el token t+1.
+            prediccion = puntuaciones[:, :-1, :].float()       # .float() = a 32 bits, más precisa
+            objetivo = etiquetas[:, -k:][:, 1:]
+            # cross_entropy (de torch) = la pérdida estándar de los modelos de lenguaje;
+            # ignore_index=-100 salta las posiciones que no son de la nota.
+            suma = F.cross_entropy(prediccion.reshape(-1, prediccion.shape[-1]), objetivo.reshape(-1),
+                                   ignore_index=IGNORAR, reduction="sum")
+            cuenta = (objetivo != IGNORAR).sum()
+            # Igual que hace transformers: si el Trainer da el nº total de tokens del paso
+            # (num_items_in_batch) y espera que el modelo divida por él, se divide por él;
+            # si no, media de este lote (y el Trainer divide por la acumulación).
+            if num_items_in_batch is not None and getattr(self, "model_accepts_loss_kwargs", False):
+                perdida = suma / num_items_in_batch
+            else:
+                perdida = suma / cuenta.clamp(min=1)
+            return (perdida, {"logits": puntuaciones}) if return_outputs else perdida
+
+    return EntrenadorNota
 
 
 # ---------------------------------------------------------------------------
@@ -396,7 +527,7 @@ def entrenar_lora(cfg: dict, reanudar: str | None = None, limite: int | None = N
                   para una prueba rápida; el run_id lleva "-lim<n>" para no confundirla
     """
     import torch
-    from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+    from peft import LoraConfig, get_peft_model
     from transformers import Trainer, TrainingArguments
     from transformers.trainer_utils import get_last_checkpoint
 
@@ -420,7 +551,7 @@ def entrenar_lora(cfg: dict, reanudar: str | None = None, limite: int | None = N
 
     # --- Modelo y tokenización.
     procesador, tokenizador, modelo, dtype = _cargar_modelo_4bit(cfg_modelo)
-    id_fin = _id_fin(modelo, tokenizador)
+    id_fin = id_fin_para_entrenar(procesador, tokenizador, cfg_modelo, modelo)
     pensar = cfg_modo.get("enable_thinking", False)
     entrenamiento, excl_train = tokenizar_consultas(
         consultas_train, procesador, tokenizador, cfg, cfg_modelo, id_fin, cfg_lora["max_tokens"], pensar)
@@ -450,6 +581,8 @@ def entrenar_lora(cfg: dict, reanudar: str | None = None, limite: int | None = N
         "huella_prompt": huella_prompt(cfg["prompts"]),
         "limite": limite,
         "modulos_objetivo": objetivo,
+        "preparacion": "manual: congelado + gradient checkpointing, sin pasar a 32 bits lo no entrenable",
+        "perdida": "solo sobre la nota (logits_to_keep); misma pérdida que la estándar",
         "id_fin": id_fin,
         "ejemplos": {"train": [e["file"] for e in entrenamiento],
                      "valid": [e["file"] for e in validacion]},
@@ -466,14 +599,9 @@ def entrenar_lora(cfg: dict, reanudar: str | None = None, limite: int | None = N
     _guardar_json(ruta_meta, meta)
 
     # --- LoRA sobre el modelo de 4 bits.
-    # prepare_model_for_kbit_training (de peft) prepara un modelo cuantizado para entrenar:
-    # congela los pesos de 4 bits, pasa a 32 bits las piezas pequeñas (normalizaciones) para
-    # que el entrenamiento sea estable y activa el gradient checkpointing si se pide.
-    modelo = prepare_model_for_kbit_training(
-        modelo,
-        use_gradient_checkpointing=cfg_lora.get("gradient_checkpointing", True),
-        gradient_checkpointing_kwargs={"use_reentrant": False},
-    )
+    # Preparación para entrenar (a mano, ver preparar_para_entrenar): congelar el modelo,
+    # gradient checkpointing y dejar pasar los gradientes, SIN pasar piezas a 32 bits.
+    preparar_para_entrenar(modelo, cfg_lora.get("gradient_checkpointing", True))
     # LoraConfig describe el adaptador. target_modules recibe la lista EXACTA de nombres,
     # así el codificador de visión queda fuera aunque tenga módulos con el mismo final.
     configuracion_lora = LoraConfig(
@@ -486,6 +614,14 @@ def entrenar_lora(cfg: dict, reanudar: str | None = None, limite: int | None = N
     )
     # get_peft_model (de peft) añade las matrices A y B a esos módulos y congela el resto.
     modelo = get_peft_model(modelo, configuracion_lora)
+    # Lo que se entrena (las matrices de LoRA) va en 32 bits: es lo que da estabilidad
+    # y lo que exige la precisión mixta del Trainer (fp16=True).
+    adaptador_a_32_bits(modelo)
+    # Comprobar ANTES de entrenar que el modelo admite puntuar solo la nota (si no, la T4
+    # se queda sin memoria a mitad): mejor parar ya, sin gastar GPU.
+    if not acepta_logits_to_keep(modelo):
+        raise RuntimeError("Este modelo no admite logits_to_keep: no se puede aplicar la mejora "
+                           "de memoria. Avisa antes de seguir.")
     modelo.print_trainable_parameters()   # cuántos pesos se entrenan (de peft)
 
     # --- Parámetros del entrenamiento (TrainingArguments, de transformers).
@@ -522,6 +658,9 @@ def entrenar_lora(cfg: dict, reanudar: str | None = None, limite: int | None = N
         # Con un modelo de peft, el Trainer no sabe cómo se llaman las etiquetas; sin esto
         # no calcularía la pérdida en valid.
         label_names=["labels"],
+        # En la evaluación solo hace falta la pérdida; sin esto el Trainer guardaría las
+        # puntuaciones de todas las notas de valid (mucha memoria) para nada.
+        prediction_loss_only=True,
         report_to="none",
     )
 
@@ -536,7 +675,9 @@ def entrenar_lora(cfg: dict, reanudar: str | None = None, limite: int | None = N
     # Trainer (de transformers) hace el bucle de entrenamiento: pasa los ejemplos por el
     # modelo, calcula la pérdida, ajusta los pesos, evalúa y guarda checkpoints.
     # Una lista de diccionarios le sirve como "dataset".
-    entrenador = Trainer(
+    # Se usa la versión que puntúa solo la nota (clase_entrenador_nota): ahorra memoria.
+    Entrenador = clase_entrenador_nota(Trainer)
+    entrenador = Entrenador(
         model=modelo,
         args=argumentos,
         train_dataset=entrenamiento,

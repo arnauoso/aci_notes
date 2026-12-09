@@ -1,0 +1,115 @@
+{
+  "run_id": "valid__zeroshot__qwen3.5-4b__k0-think-4bit__20261208T2203Z",
+  "fecha_inicio": "2026-12-08T22:03:30+00:00",
+  "experimento": {
+    "id": "E4",
+    "modelo": "qwen3.5-4b",
+    "modo": "think",
+    "estrategia": "zero-shot",
+    "k": 0,
+    "lora": false,
+    "splits": [
+      "valid",
+      "test1"
+    ],
+    "responde_a": [
+      "P3"
+    ]
+  },
+  "split": "valid",
+  "modelo": {
+    "alias": "qwen3.5-4b",
+    "papel": "pequeño",
+    "backend": "hf_local",
+    "model_id": "Qwen/Qwen3.5-4B",
+    "clase_modelo": "AutoModelForMultimodalLM",
+    "clase_procesador": "AutoProcessor",
+    "formato_contenido": "lista",
+    "max_tokens_contexto": 262144,
+    "cuantizacion_4bit": {
+      "tipo": "nf4",
+      "doble_cuantizacion": false
+    },
+    "dtype_calculo": "float16",
+    "sufijo_variante": "4bit",
+    "etiquetas_razonamiento": {
+      "inicio": "<think>",
+      "fin": "</think>"
+    },
+    "texto_cierre_razonamiento": "\n\nConsidering the limited time by the user, I have to give the solution based on the thinking directly now.\n</think>\n\n",
+    "max_tokens_nota": 1024,
+    "max_tokens_razonamiento": 8192,
+    "modos": {
+      "nothink": {
+        "enable_thinking": false,
+        "parametros": {
+          "temperature": 0.7,
+          "top_p": 0.8,
+          "top_k": 20,
+          "min_p": 0.0,
+          "presence_penalty": 0.0,
+          "repetition_penalty": 1.0
+        },
+        "fuente": "https://huggingface.co/Qwen/Qwen3.5-4B, Best Practices, non-thinking mode (general tasks). Consultado 2026-12-01.",
+        "desviaciones": [
+          "presence_penalty = 0.0 en lugar de 1.5 (recomendado para tareas generales). Motivo: en una nota clínica es correcto repetir términos (dosis, lateralidad, síntomas) y penalizarlos puede provocar omisiones o sinónimos. El fabricante usa 0.0 en tareas de precisión. Decisión del equipo, 2026-12-01."
+        ]
+      },
+      "think": {
+        "enable_thinking": true,
+        "parametros": {
+          "temperature": 1.0,
+          "top_p": 0.95,
+          "top_k": 20,
+          "min_p": 0.0,
+          "presence_penalty": 0.0,
+          "repetition_penalty": 1.0
+        },
+        "fuente": "https://huggingface.co/Qwen/Qwen3.5-4B, Best Practices, thinking mode (general tasks). Consultado 2026-12-01.",
+        "desviaciones": [
+          "presence_penalty = 0.0 en lugar de 1.5 (recomendado para tareas generales). Motivos: en una nota clínica es correcto repetir términos (dosis, lateralidad, síntomas); en modo thinking la penalización cuenta también los tokens del razonamiento y mezclaría su efecto con el del thinking (P3). El fabricante usa 0.0 en tareas de precisión. Decisión del equipo, 2026-12-01."
+        ]
+      }
+    }
+  },
+  "huella_prompt": "b82c8456ca844336a30f4d4240ff43ccb4fdeef4f89ccda04e1a908eecff7d8a",
+  "ejemplos": {
+    "aci": [
+      "D2N043-aci",
+      "D2N059-aci",
+      "D2N040-aci"
+    ],
+    "virtassist": [
+      "D2N003-virtassist",
+      "D2N010-virtassist",
+      "D2N019-virtassist"
+    ],
+    "virtscribe": [
+      "D2N026-virtscribe",
+      "D2N025-virtscribe",
+      "D2N021-virtscribe"
+    ]
+  },
+  "semilla_base": 42,
+  "precios": null,
+  "moneda": "USD",
+  "adaptador": null,
+  "backend_forzado": null,
+  "limite": 3,
+  "commit_git": "073fad2eecdc879b8453608ccff5a9ae7b5eb7b1",
+  "hardware": {
+    "python": "3.13.16",
+    "sistema": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "gpu": "Tesla T4"
+  },
+  "versiones": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.27.0",
+    "bitsandbytes": "0.50.2",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0",
+    "google-genai": "2.34.0",
+    "openai": "2.54.0",
+    "pyyaml": "6.0.4"
+  }
+}

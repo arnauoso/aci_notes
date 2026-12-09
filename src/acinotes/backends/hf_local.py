@@ -43,6 +43,7 @@ import torch
 import transformers
 from transformers import BitsAndBytesConfig, LogitsProcessor, LogitsProcessorList, set_seed
 
+from acinotes.chat_tokens import ids_parada
 from acinotes.backends.base import Backend, Respuesta
 
 # Parámetros de muestreo que `model.generate()` acepta directamente.
@@ -144,12 +145,16 @@ class BackendHFLocal(Backend):
         return identificador
 
     def _ids_fin_de_texto(self) -> list[int]:
-        """Tokens con los que el modelo indica que ha terminado (eos = end of sequence)."""
-        ids = self.modelo.generation_config.eos_token_id
-        if ids is None:
-            ids = self.tokenizador.eos_token_id
-        # Puede ser un número o una lista: lo convertimos siempre en lista.
-        return list(ids) if isinstance(ids, (list, tuple)) else [ids]
+        """Tokens con los que se detiene la generación (eos = end of sequence).
+
+        Los del modelo (generation_config) MÁS el de fin de turno de la plantilla de chat
+        (ver chat_tokens.py): algunos modelos solo traen el de fin de documento, y sin el
+        de fin de turno el modelo seguía escribiendo después de terminar la nota.
+        """
+        ids = ids_parada(self.modelo, self.procesador, self.tokenizador,
+                         self.cfg_modelo.get("formato_contenido"))
+        print("Tokens de parada:", {i: self.tokenizador.convert_ids_to_tokens(i) for i in ids})
+        return ids
 
     def _formatear(self, mensajes: list[dict]) -> list[dict]:
         """Adapta el formato del contenido a lo que espera el modelo (models.yaml > formato_contenido)."""

@@ -79,6 +79,17 @@ def url_openai_compatible(proyecto: str, region: str) -> str:
     return f"https://{dominio}/v1/projects/{proyecto}/locations/{region}/endpoints/openapi"
 
 
+def semilla_int32(semilla: int) -> int:
+    """Semilla válida para Vertex, que solo acepta enteros con signo de 32 bits (0 a 2.147.483.647).
+
+    semilla_de_nota (generate.py) da números de 0 a 4.294.967.295 (32 bits sin signo): la
+    mitad no caben. `%` (resto de la división, de serie) los lleva al rango válido.
+    Las semillas que ya cabían no cambian, así que una ejecución a medias se reanuda igual.
+    En predictions.jsonl se sigue guardando la semilla original (la de semilla_de_nota).
+    """
+    return semilla % 2**31
+
+
 def _es_reintentable(error: Exception) -> bool:
     """¿Es un error pasajero (límite de peticiones, servidor ocupado, conexión)?"""
     # Las librerías guardan el código HTTP con nombres distintos: probamos los habituales.
@@ -213,7 +224,7 @@ class BackendVertex(Backend):
     def _generar_genai(self, mensajes: list[dict], cfg_generacion: dict) -> Respuesta:
         sistema, contenidos = self._mensajes_a_genai(mensajes)
         configuracion = dict(cfg_generacion["parametros"])     # los del fabricante (vacío = por defecto)
-        configuracion["seed"] = cfg_generacion["semilla"]
+        configuracion["seed"] = semilla_int32(cfg_generacion["semilla"])
         # include_thoughts: que devuelva también el resumen del razonamiento, para guardarlo aparte.
         configuracion["thinking_config"] = {"include_thoughts": True}
         if sistema:
@@ -273,7 +284,7 @@ class BackendVertex(Backend):
 
     def _generar_openai(self, mensajes: list[dict], cfg_generacion: dict) -> Respuesta:
         argumentos = dict(cfg_generacion["parametros"])
-        argumentos["seed"] = cfg_generacion["semilla"]
+        argumentos["seed"] = semilla_int32(cfg_generacion["semilla"])
         argumentos["max_tokens"] = (self.cfg_modelo.get("max_tokens_salida_total")
                                     or cfg_generacion["max_tokens_nota"])
         inicio = time.perf_counter()
@@ -309,7 +320,7 @@ class BackendVertex(Backend):
         argumentos = dict(cfg_generacion["parametros"])
         respuesta = self._llamar_openai(
             messages=mensajes, max_tokens=cfg_generacion["max_tokens_nota"],
-            seed=cfg_generacion["semilla"], logprobs=True,
+            seed=semilla_int32(cfg_generacion["semilla"]), logprobs=True,
             top_logprobs=self.cfg_modelo.get("top_logprobs", 5), **argumentos,
         )
         eleccion = respuesta.choices[0]
