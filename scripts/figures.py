@@ -1,8 +1,8 @@
 """Genera los gráficos G1–G7 y la matriz resumen de un split (fase F7).
 
 Uso (desde la carpeta aci_notes/; no necesita GPU):
-    python scripts/figures.py --split valid
-    python scripts/figures.py --split test1
+    python scripts/figures.py                 # test1, la evaluación final
+    python scripts/figures.py --split valid   # desarrollo
 
 Lee las tablas más recientes del split (reports/tablas/<split>__<fecha>/, del notebook 06)
 y guarda las imágenes en su subcarpeta graficos/.
@@ -19,7 +19,7 @@ from acinotes.figures import generar_graficos
 
 def leer_argumentos(argumentos: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Gráficos G1–G7 y matriz resumen.")
-    parser.add_argument("--split", default="valid", help="valid, test1...")
+    parser.add_argument("--split", default="test1", help="test1 (por defecto) o valid")
     return parser.parse_args(argumentos)
 
 
