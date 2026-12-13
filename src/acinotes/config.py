@@ -297,6 +297,14 @@ def validar_config(cfg: dict) -> None:
         raise ErrorConfig("annotation.yaml: anotadores debe tener exactamente 2 nombres")
     if len(anotacion["experimentos"]) % anotacion["sistemas_por_consulta"]:
         raise ErrorConfig("annotation.yaml: el nº de experimentos debe ser múltiplo de sistemas_por_consulta")
+    # consultas_por_subconjunto es opcional. Si está, debe ser un múltiplo del nº de grupos de
+    # sistemas, para que todos los sistemas salgan las mismas veces.
+    consultas = anotacion.get("consultas_por_subconjunto")
+    if consultas is not None:
+        grupos = len(anotacion["experimentos"]) // anotacion["sistemas_por_consulta"]
+        if not isinstance(consultas, int) or consultas < 1 or consultas % grupos:
+            raise ErrorConfig(f"annotation.yaml: consultas_por_subconjunto debe ser un entero positivo "
+                              f"múltiplo de {grupos} (nº de experimentos / sistemas_por_consulta)")
 
     # Un encabezado no puede pertenecer a dos bloques a la vez.
     vistos: dict[str, str] = {}

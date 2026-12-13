@@ -1,18 +1,27 @@
 # Anotación humana y validación de las métricas (fase F8, sección 8) [Equipo].
 #
-# Muestra (decidido en equipo, 2026-12-08): en cada subconjunto se eligen consultas al
-# azar y cada una se anota con `sistemas_por_consulta` sistemas distintos, de forma que
-# cada sistema aparece una vez por subconjunto. Con 9 sistemas: 3 consultas por
-# subconjunto × 3 sistemas = 27 notas, pero solo 9 diálogos que leer.
+# Muestra (decidido en equipo, 2026-12-11, por recomendación del tutor y por tiempo):
+# los dos sistemas few-shot (k = 3), el modelo pequeño y el grande: E3 y E9. En cada
+# subconjunto se eligen `consultas_por_subconjunto` consultas al azar y cada una se anota
+# con los 2 sistemas: 3 subconjuntos × 3 consultas × 2 sistemas = 18 notas, 9 diálogos.
+# (Diseño anterior, 2026-12-08: los 9 sistemas, 3 por consulta, 27 notas.)
 
 # Experimentos que entran en la muestra (necesitan una ejecución completa del split).
-experimentos: [E1, E2, E3, E4, E5, E6, E7, E8, E9]
-sistemas_por_consulta: 3
+experimentos: [E3, E9]
+sistemas_por_consulta: 2
+# Opcional. Sin esta línea: tantas consultas como grupos de sistemas (cada sistema una vez
+# por subconjunto). Debe ser múltiplo de nº de experimentos / sistemas_por_consulta.
+consultas_por_subconjunto: 3
 
 # Entidades: en `notas_entidades` de las notas, hasta `entidades_por_nota` entidades al
 # azar de las que el juez extrajo de la nota generada (repartidas por sistema y subconjunto).
-notas_entidades: 10
-entidades_por_nota: 15
+notas_entidades: 6          # 3 por sistema (diseño anterior: 10)
+entidades_por_nota: 20      # (diseño anterior: 15)
+# Muestra enriquecida con errores (2026-12-11): los errores son raros (E9 ~1,5 %), y al azar
+# casi no entrarían. Con true: se prefieren notas en las que el juez marcó algún error y,
+# en cada nota, entran primero TODAS sus entidades contradichas o no encontradas; se
+# completa al azar hasta entidades_por_nota. En el informe: "muestra enriquecida".
+priorizar_errores_juez: true
 
 # Un fichero de anotación por persona (mismo contenido; se rellenan por separado).
 anotadores: [A, B]

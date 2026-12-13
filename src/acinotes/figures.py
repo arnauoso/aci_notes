@@ -157,6 +157,8 @@ def experimentos_de(cfg: dict, pregunta: str) -> list[str]:
 # ---------------------------------------------------------------------------
 def etiqueta_eje(medida_cfg: dict) -> str:
     """Etiqueta del eje Y con el sentido de "mejor": ↑ (más es mejor), ↓ (menos), → 1 (ideal 1)."""
+    if medida_cfg.get("mejor") is None:          # medida descriptiva (p. ej. tokens): sin flecha
+        return medida_cfg["etiqueta"]
     flecha = {"alto": "↑ mejor", "bajo": "↓ mejor", "uno": "ideal = 1"}[medida_cfg["mejor"]]
     return f"{medida_cfg['etiqueta']}  ({flecha})"
 
@@ -241,8 +243,141 @@ def barras_por_estrategia(ax, info: dict, ids: list[str], obtener) -> dict:
     return dibujadas
 
 
+# Posiciones de prueba para una etiqueta, en puntos respecto al marcador: (dx, dy, alineación
+# horizontal, alineación vertical). Se prueban en orden y se usa la primera que no pisa nada.
+POSICIONES_ETIQUETA = [
+    (8, 0, "left", "center"), (-8, 0, "right", "center"), (0, 9, "center", "bottom"),
+    (0, -9, "center", "top"), (7, 7, "left", "bottom"), (7, -7, "left", "top"),
+    (-7, 7, "right", "bottom"), (-7, -7, "right", "top"),
+]
+# Si ninguna cabe: más lejos, unida al punto con una línea fina.
+POSICIONES_LEJANAS = [(22, 12), (22, -12), (-22, 12), (-22, -12), (0, 22), (0, -22), (30, 0), (-30, 0)]
+
+
+def pedir_etiqueta(ax, x: float, y: float, texto: str, dato: dict | None = None) -> None:
+    """Apunta que el punto (x, y) lleva la etiqueta `texto`; se coloca al guardar.
+
+    Se guarda en una lista dentro del propio panel (ax.etiquetas_pendientes): un objeto de
+    Python admite atributos nuevos. `dato` (con ic_inf, ic_sup) sirve para no tapar la barra
+    de error. Se colocan todas a la vez en colocar_etiquetas, cuando ya se sabe dónde cae cada
+    cosa en la imagen.
+    """
+    if not hasattr(ax, "etiquetas_pendientes"):
+        ax.etiquetas_pendientes = []
+    ax.etiquetas_pendientes.append((x, y, texto, dato or {}))
+
+
+def pedir_linea(ax, xs: list[float], ys: list[float]) -> None:
+    """Apunta una línea dibujada (xs, ys) para que las etiquetas no se pongan encima."""
+    if not hasattr(ax, "lineas_ocupadas"):
+        ax.lineas_ocupadas = []
+    ax.lineas_ocupadas.append((list(xs), list(ys)))
+
+
+def colocar_etiquetas(figura: Figure) -> None:
+    """Coloca las etiquetas pedidas sin que se pisen entre sí ni tapen puntos o barras de error.
+
+    Cómo:
+    1. FigureCanvasAgg (de matplotlib) "dibuja" la figura en memoria; así se sabe en qué
+       píxel cae cada punto (ax.transData.transform pasa de datos a píxeles).
+    2. Para cada etiqueta se prueban las posiciones de POSICIONES_ETIQUETA. Cada intento se
+       dibuja con ax.annotate y se mide su caja con get_window_extent; si choca con algo
+       ya ocupado (.overlaps), se borra (.remove()) y se prueba la siguiente.
+    3. Si ninguna cabe, se pone más lejos con una línea fina hasta el punto.
+    """
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.transforms import Bbox
+
+    FigureCanvasAgg(figura)
+    figura.canvas.draw()
+    pintor = figura.canvas.get_renderer()
+    for ax in figura.axes:
+        pendientes = getattr(ax, "etiquetas_pendientes", [])
+        if not pendientes:
+            continue
+        ocupado = []
+        for x, y, _, dato in pendientes:            # los marcadores y sus barras de error
+            px, py = ax.transData.transform((x, y))
+            ocupado.append(Bbox.from_extents(px - 6, py - 6, px + 6, py + 6))
+            if dato.get("ic_inf") is not None and dato.get("ic_sup") is not None:
+                _, abajo = ax.transData.transform((x, dato["ic_inf"]))
+                _, arriba = ax.transData.transform((x, dato["ic_sup"]))
+                ocupado.append(Bbox.from_extents(px - 5, min(abajo, arriba), px + 5, max(abajo, arriba)))
+        # Las líneas que unen puntos (G1): cajitas a lo largo de cada tramo, cada ~4 píxeles.
+        for xs, ys in getattr(ax, "lineas_ocupadas", []):
+            puntos = [ax.transData.transform(punto) for punto in zip(xs, ys)]
+            for (x0, y0), (x1, y1) in zip(puntos, puntos[1:]):
+                pasos = max(int(((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5 / 4), 1)
+                for paso in range(pasos + 1):
+                    t = paso / pasos
+                    px, py = x0 + t * (x1 - x0), y0 + t * (y1 - y0)
+                    ocupado.append(Bbox.from_extents(px - 2, py - 2, px + 2, py + 2))
+        caja_panel = ax.get_window_extent(pintor)
+        for x, y, texto, _ in pendientes:
+            colocada = None
+            for dx, dy, ha, va in POSICIONES_ETIQUETA:
+                nota = ax.annotate(texto, (x, y), xytext=(dx, dy), textcoords="offset points",
+                                   ha=ha, va=va, fontsize=8, color=TINTA)
+                caja = nota.get_window_extent(pintor).expanded(1.08, 1.15)
+                dentro = caja_panel.contains(caja.x0, caja.y0) and caja_panel.contains(caja.x1, caja.y1)
+                if dentro and not any(caja.overlaps(otra) for otra in ocupado):
+                    colocada = caja
+                    break
+                nota.remove()
+            if colocada is None:
+                mejor = None
+                for dx, dy in POSICIONES_LEJANAS:
+                    nota = ax.annotate(texto, (x, y), xytext=(dx, dy), textcoords="offset points",
+                                       ha="center", va="center", fontsize=8, color=TINTA,
+                                       arrowprops={"arrowstyle": "-", "color": TINTA_SECUNDARIA,
+                                                   "linewidth": 0.6, "shrinkA": 0, "shrinkB": 4})
+                    caja = nota.get_window_extent(pintor).expanded(1.08, 1.15)
+                    choques = sum(caja.overlaps(otra) for otra in ocupado)
+                    if mejor is None or choques < mejor[0]:
+                        if mejor is not None:
+                            mejor[1].remove()
+                        mejor = (choques, nota, caja)
+                    else:
+                        nota.remove()
+                    if choques == 0:
+                        break
+                colocada = mejor[2]
+            ocupado.append(colocada)
+
+
+def puntos_por_estrategia(ax, info: dict, ids: list[str], obtener) -> dict:
+    """Como barras_por_estrategia, pero con un punto y su intervalo en lugar de una barra.
+
+    Un punto no necesita empezar en cero, así que el eje se ajusta a los datos y se ven las
+    diferencias (con barras, 0,55 frente a 0,63 parecen casi iguales). Cada familia se
+    desplaza un poco a izquierda o derecha dentro de su estrategia para no taparse.
+    """
+    ks = sorted({info[i]["k"] for i in ids})
+    familias = list(dict.fromkeys(info[i]["nombre"] for i in ids))
+    dibujadas = {}
+    for posicion_k, k in enumerate(ks):
+        for posicion_f, nombre in enumerate(familias):
+            candidatos = [i for i in ids if info[i]["k"] == k and info[i]["nombre"] == nombre]
+            dato = obtener(candidatos[0]) if candidatos else None
+            if dato is None:
+                continue
+            x = posicion_k + (posicion_f - (len(familias) - 1) / 2) * 0.28
+            exp = info[candidatos[0]]
+            ax.errorbar([x], [dato["media"]], yerr=barra_error(dato), color=exp["color"],
+                        marker=exp["marcador"], markersize=9, capsize=3, linewidth=1.2,
+                        markeredgecolor="white", markeredgewidth=1.5)
+            pedir_etiqueta(ax, x, dato["media"], candidatos[0], dato)
+            dibujadas[nombre] = (exp["color"], exp["marcador"])
+    estrategias = {info[i]["k"]: info[i]["estrategia"] for i in ids}
+    ax.set_xticks(range(len(ks)), [f"{estrategias[k]}\n(k = {k})" for k in ks])
+    ax.set_xlim(-0.6, len(ks) - 0.4)
+    ax.margins(y=0.12)
+    return dibujadas
+
+
 def guardar(figura: Figure, carpeta: Path, nombre: str, cfg_fig: dict) -> Path:
-    """Guarda la figura en cada formato de figures.yaml y devuelve la ruta del png."""
+    """Coloca las etiquetas, guarda la figura en cada formato de figures.yaml y devuelve el png."""
+    colocar_etiquetas(figura)
     for formato in cfg_fig["formatos"]:
         figura.savefig(carpeta / f"{nombre}.{formato}", dpi=cfg_fig["dpi"], facecolor="white")
     return carpeta / f"{nombre}.png"
@@ -272,12 +407,11 @@ def grafico_g1(cfg, info, t1, subtitulo) -> Figure | None:
             xs = [k + desplazamiento for k, _ in serie]
             datos = [valor(t1, i, medida["medida"]) for _, i in serie]
             ax.plot(xs, [d["media"] for d in datos], color=color, linewidth=2)
+            pedir_linea(ax, xs, [d["media"] for d in datos])
             for x, d, (_, i) in zip(xs, datos, serie):
                 ax.errorbar([x], [d["media"]], yerr=barra_error(d), color=color, marker=marcador,
                             markersize=8, capsize=3, linewidth=1.2, markeredgecolor="white", markeredgewidth=1.5)
-                ax.annotate(i, (x, d["media"]), xytext=(-7 if desplazamiento < 0 else 7, 0),
-                            textcoords="offset points", va="center",
-                            ha="right" if desplazamiento < 0 else "left", fontsize=8, color=TINTA)
+                pedir_etiqueta(ax, x, d["media"], i, d)
             entradas[nombre] = (color, marcador)
         ks = sorted({info[i]["k"] for i in experimentos_de(cfg, "P1")})
         ax.set_xticks(ks)
@@ -302,7 +436,7 @@ def grafico_barras(cfg, info, t1, t5, pregunta, titulo, subtitulo, extra=()) -> 
     entradas = {}
     for ax, medida in zip(paneles, medidas):
         estilo_panel(ax, etiqueta_eje(medida))
-        entradas.update(barras_por_estrategia(ax, info, ids, lambda i, m=medida["medida"]: valor(t1, i, m)))
+        entradas.update(puntos_por_estrategia(ax, info, ids, lambda i, m=medida["medida"]: valor(t1, i, m)))
     for ax, (columna, etiqueta, mejor) in zip(paneles[len(medidas):], extra):
         estilo_panel(ax, etiqueta_eje({"etiqueta": etiqueta, "mejor": mejor}))
         def desde_t5(i, c=columna):
@@ -327,9 +461,12 @@ def grafico_g4(cfg, info, t1, subtitulo) -> Figure | None:
             dato = valor(t1, i, medida["medida"])
             if dato is None:
                 continue
-            ax.bar(x, dato["media"], width=0.7, color=info[i]["color"], yerr=barra_error(dato),
-                   ecolor=TINTA_SECUNDARIA, capsize=3, error_kw={"linewidth": 1})
+            ax.errorbar([x], [dato["media"]], yerr=barra_error(dato), color=info[i]["color"],
+                        marker=info[i]["marcador"], markersize=10, capsize=4, linewidth=1.4,
+                        markeredgecolor="white", markeredgewidth=1.5)
             entradas[info[i]["nombre"]] = (info[i]["color"], info[i]["marcador"])
+        ax.set_xlim(-0.5, len(ids) - 0.5)
+        ax.margins(y=0.12)
         ax.set_xticks(range(len(ids)), [f"{i}\n{info[i]['estrategia']}" for i in ids])
     leyenda(figura, entradas)
     return figura
@@ -356,8 +493,7 @@ def grafico_dispersion(cfg, info, t1, t5, columna_x, etiqueta_x, titulo, subtitu
             ax.errorbar([x], [dato["media"]], yerr=barra_error(dato), color=info[i]["color"],
                         marker=info[i]["marcador"], markersize=9, capsize=3, linewidth=1,
                         markeredgecolor="white", markeredgewidth=1.5)
-            ax.annotate(i, (x, dato["media"]), xytext=(7, 4), textcoords="offset points",
-                        fontsize=8, color=TINTA)
+            pedir_etiqueta(ax, x, dato["media"], i, dato)
             entradas[info[i]["nombre"]] = (info[i]["color"], info[i]["marcador"])
         if escala_log:
             formato_eje_log(ax)
@@ -448,6 +584,12 @@ def _celda(columna: int, fila: int, color) -> "Rectangle":
     return Rectangle((columna - 0.5, fila - 0.5), 1, 1, facecolor=color, edgecolor="white", linewidth=2)
 
 
+# Nombres de G5 que no están en figures.yaml o que allí son más cortos.
+NOMBRES_G5 = {"geval.media": "G-Eval (media)", "geval.consistencia": "G-Eval (consistencia)",
+              "entities.fidelidad": "Fidelidad", "entities.alucinacion": "Alucinación",
+              "entities_weighted.alucinacion_ponderada": "Alucinación ponderada"}
+
+
 def grafico_g5(cfg, carpeta: Path, subtitulo) -> Figure | None:
     """G5 (P5): correlación de cada métrica automática con la valoración humana (T6, de F8).
 
@@ -462,6 +604,9 @@ def grafico_g5(cfg, carpeta: Path, subtitulo) -> Figure | None:
     if not filas:
         return None
     referencias = list(dict.fromkeys(f["referencia_humana"] for f in filas))
+    # Orden de los paneles: el de annotation.yaml (media primero); las que no estén, al final.
+    orden = (cfg.get("annotation") or {}).get("referencias_humanas") or []
+    referencias.sort(key=lambda r: orden.index(r) if r in orden else len(orden))
     medidas = list(dict.fromkeys(f"{f['metrica']}.{f['submetrica']}" for f in filas))
     # Orden de las barras: por rho frente a la primera referencia (la más alta arriba).
     rho_principal = {f"{f['metrica']}.{f['submetrica']}": a_numero(f["rho"])
@@ -470,14 +615,18 @@ def grafico_g5(cfg, carpeta: Path, subtitulo) -> Figure | None:
     n_notas = max(int(a_numero(f["n"]) or 0) for f in filas)
     # Medidas en las que menos es mejor (alucinación, omisión...): según figures.yaml.
     sentido = {m["medida"]: m["mejor"] for m in cfg["figures"]["matriz"] + cfg["figures"]["medidas_clave"]}
-    etiquetas = [f"{m} (↓)" if sentido.get(m) == "bajo" else m for m in medidas]
+    # Nombres legibles: los de figures.yaml (matriz y medidas clave) y, para G-Eval, el criterio.
+    # Si una medida no tiene nombre, se deja su código (p. ej. "rouge.rouge1").
+    nombres = {m["medida"]: m["etiqueta"] for m in cfg["figures"]["medidas_clave"] + cfg["figures"]["matriz"]}
+    nombres.update(NOMBRES_G5)
+    etiquetas = [f"{nombres.get(m, m)} (↓)" if sentido.get(m) == "bajo" else nombres.get(m, m) for m in medidas]
     figura, paneles = nueva_figura(len(referencias), "G5 · Correlación de las métricas con la valoración humana (P5)",
                                    f"{subtitulo.split(' · ')[0]} · {n_notas} notas con las dos anotaciones"
                                    " · barras: ρ de Spearman con IC del 95 % (bootstrap)\n"
                                    "(↓) = menos es mejor: en esas medidas, lo deseable es un ρ negativo",
-                                   alto=0.32 * len(medidas) + 1.2, ancho_panel=5.2)
-    for ax, referencia in zip(paneles, referencias):
-        estilo_panel(ax, f"Frente a la valoración humana «{referencia}»")
+                                   alto=0.32 * len(medidas) + 1.2, ancho_panel=4.4)
+    for posicion, (ax, referencia) in enumerate(zip(paneles, referencias)):
+        estilo_panel(ax, f"Frente a la {referencia} humana")
         ax.yaxis.grid(False)
         ax.xaxis.grid(True, color=CUADRICULA, linewidth=0.8)
         de_la_referencia = {f"{f['metrica']}.{f['submetrica']}": f for f in filas if f["referencia_humana"] == referencia}
@@ -490,7 +639,11 @@ def grafico_g5(cfg, carpeta: Path, subtitulo) -> Figure | None:
             error = [[rho - inf], [sup - rho]] if inf is not None and sup is not None else None
             ax.barh(y, rho, height=0.6, color=cfg["figures"]["colores"]["base"], xerr=error,
                     ecolor=TINTA_SECUNDARIA, capsize=3, error_kw={"linewidth": 1})
+        # Los nombres de las medidas solo en el primer panel: las filas son las mismas en todos.
+        # tick_params(labelleft=False) (de matplotlib) oculta los textos y deja las marcas.
         ax.set_yticks(range(len(medidas)), etiquetas, fontsize=8, color=TINTA)
+        if posicion > 0:
+            ax.tick_params(axis="y", labelleft=False)
         ax.axvline(0, color=TINTA_SECUNDARIA, linewidth=1)
         ax.set_xlim(-1, 1)
         ax.set_xlabel("ρ de Spearman (1 = mismo orden que los humanos)", fontsize=9, color=TINTA_SECUNDARIA)
@@ -528,7 +681,7 @@ def generar_graficos(cfg: dict, split: str = "valid", carpeta: Path | None = Non
         "G3_thinking": grafico_barras(cfg, info, t1, t5, "P3",
                                       "G3 · Efecto del thinking en calidad, latencia y coste (P3)", subtitulo,
                                       extra=[("latencia_mediana_s", "Latencia mediana (s/nota)", "bajo"),
-                                             ("tokens_razonamiento_media", "Tokens de razonamiento", "bajo"),
+                                             ("tokens_razonamiento_media", "Tokens de razonamiento (media por nota)", None),
                                              ("coste_equivalente_por_nota", "Coste equivalente ($/nota)", "bajo")]),
         "G4_lora": grafico_g4(cfg, info, t1, subtitulo),
         "G5_humana": grafico_g5(cfg, carpeta, subtitulo),

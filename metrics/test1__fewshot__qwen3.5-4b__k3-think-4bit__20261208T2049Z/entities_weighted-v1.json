@@ -1,0 +1,270 @@
+{
+  "metrica": {
+    "nombre": "entities_weighted",
+    "version": "v1",
+    "opciones": {
+      "tarea_juez": "entidades",
+      "cobertura_dialogo": false,
+      "reintentos_json": 3,
+      "max_tokens_json": 8192,
+      "paralelo": 4,
+      "importe_maximo": 5.0,
+      "pesos": {
+        "leve": 1,
+        "grave": 3
+      },
+      "pesos_sensibilidad": {
+        "leve": 1,
+        "grave": 5
+      }
+    },
+    "submetricas": [
+      "alucinacion_ponderada",
+      "fidelidad_ponderada",
+      "omision_ponderada",
+      "cobertura_ponderada",
+      "alucinacion_ponderada_sens",
+      "omision_ponderada_sens",
+      "graves_invento",
+      "graves_omision"
+    ],
+    "juez": "deepseek-v4.1-flash"
+  },
+  "id": "entities_weighted-v1",
+  "origen": "test1__fewshot__qwen3.5-4b__k3-think-4bit__20261208T2049Z",
+  "fecha": "2026-12-10T21:24:31+00:00",
+  "coste": {
+    "segundos": 0.46,
+    "juez": "deepseek-v4.1-flash",
+    "model_id": "deepseek-ai/deepseek-v4.1-flash-1017-maas",
+    "llamadas": 0,
+    "llamadas_cache": 240,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "importe": 0.0,
+    "importe_ahorrado_cache": 0.431452
+  },
+  "versiones": {
+    "rouge-score": null,
+    "nltk": "3.10.4",
+    "bert-score": null,
+    "transformers": "5.24.1",
+    "torch": "2.14.1+cpu",
+    "numpy": "2.4.6"
+  },
+  "hardware": {
+    "python": "3.13.18",
+    "sistema": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "gpu": null
+  },
+  "n_notas": 40,
+  "excluidas_por_referencia_sin_bloque": {},
+  "resumen": {
+    "nota": {
+      "todos": {
+        "alucinacion_ponderada": {
+          "media": 0.07283073415197996,
+          "ic_inf": 0.0468262433103398,
+          "ic_sup": 0.09963929722156833,
+          "n": 40
+        },
+        "fidelidad_ponderada": {
+          "media": 0.9271692658480202,
+          "ic_inf": 0.9003607027784317,
+          "ic_sup": 0.9531737566896602,
+          "n": 40
+        },
+        "omision_ponderada": {
+          "media": 0.21511304384901314,
+          "ic_inf": 0.1745216499834921,
+          "ic_sup": 0.2629237819317294,
+          "n": 40
+        },
+        "cobertura_ponderada": {
+          "media": 0.7848869561509868,
+          "ic_inf": 0.7370762180682706,
+          "ic_sup": 0.8254783500165078,
+          "n": 40
+        },
+        "alucinacion_ponderada_sens": {
+          "media": 0.09152860809543122,
+          "ic_inf": 0.0580760299160352,
+          "ic_sup": 0.1273099877892851,
+          "n": 40
+        },
+        "omision_ponderada_sens": {
+          "media": 0.2584196983125797,
+          "ic_inf": 0.20914976558509535,
+          "ic_sup": 0.3152483810896116,
+          "n": 40
+        },
+        "graves_invento": {
+          "media": 0.575,
+          "ic_inf": 0.275,
+          "ic_sup": 0.9,
+          "n": 40
+        },
+        "graves_omision": {
+          "media": 1.4,
+          "ic_inf": 0.925,
+          "ic_sup": 1.925,
+          "n": 40
+        },
+        "pred_vacias": 0
+      },
+      "aci": {
+        "alucinacion_ponderada": {
+          "media": 0.07047228011511869,
+          "ic_inf": 0.039465891833012696,
+          "ic_sup": 0.10214937210337795,
+          "n": 22
+        },
+        "fidelidad_ponderada": {
+          "media": 0.9295277198848813,
+          "ic_inf": 0.897850627896622,
+          "ic_sup": 0.9605341081669873,
+          "n": 22
+        },
+        "omision_ponderada": {
+          "media": 0.18431309863602385,
+          "ic_inf": 0.14481766479724734,
+          "ic_sup": 0.2247080030670043,
+          "n": 22
+        },
+        "cobertura_ponderada": {
+          "media": 0.8156869013639763,
+          "ic_inf": 0.7752919969329957,
+          "ic_sup": 0.8551823352027527,
+          "n": 22
+        },
+        "alucinacion_ponderada_sens": {
+          "media": 0.0862385601303425,
+          "ic_inf": 0.04492735383257781,
+          "ic_sup": 0.1301835834166532,
+          "n": 22
+        },
+        "omision_ponderada_sens": {
+          "media": 0.2199928011253209,
+          "ic_inf": 0.1694651151825728,
+          "ic_sup": 0.2706962428698071,
+          "n": 22
+        },
+        "graves_invento": {
+          "media": 0.5,
+          "ic_inf": 0.13636363636363635,
+          "ic_sup": 1.0,
+          "n": 22
+        },
+        "graves_omision": {
+          "media": 1.0,
+          "ic_inf": 0.5909090909090909,
+          "ic_sup": 1.4090909090909092,
+          "n": 22
+        },
+        "pred_vacias": 0
+      },
+      "virtassist": {
+        "alucinacion_ponderada": {
+          "media": 0.091470438172861,
+          "ic_inf": 0.023096627805900705,
+          "ic_sup": 0.17921998445235285,
+          "n": 10
+        },
+        "fidelidad_ponderada": {
+          "media": 0.908529561827139,
+          "ic_inf": 0.8207800155476471,
+          "ic_sup": 0.9769033721940993,
+          "n": 10
+        },
+        "omision_ponderada": {
+          "media": 0.22970863639569322,
+          "ic_inf": 0.1343589767207689,
+          "ic_sup": 0.3222606166773561,
+          "n": 10
+        },
+        "cobertura_ponderada": {
+          "media": 0.7702913636043068,
+          "ic_inf": 0.6777393833226438,
+          "ic_sup": 0.865641023279231,
+          "n": 10
+        },
+        "alucinacion_ponderada_sens": {
+          "media": 0.11653372623458895,
+          "ic_inf": 0.029853740897345556,
+          "ic_sup": 0.2267645363045306,
+          "n": 10
+        },
+        "omision_ponderada_sens": {
+          "media": 0.2820571303390761,
+          "ic_inf": 0.16302008553293112,
+          "ic_sup": 0.39455627489604567,
+          "n": 10
+        },
+        "graves_invento": {
+          "media": 0.8,
+          "ic_inf": 0.1,
+          "ic_sup": 1.8,
+          "n": 10
+        },
+        "graves_omision": {
+          "media": 1.6,
+          "ic_inf": 0.7,
+          "ic_sup": 2.7,
+          "n": 10
+        },
+        "pred_vacias": 0
+      },
+      "virtscribe": {
+        "alucinacion_ponderada": {
+          "media": 0.05601685272724714,
+          "ic_inf": 0.015188953488372093,
+          "ic_sup": 0.10484913793103448,
+          "n": 8
+        },
+        "fidelidad_ponderada": {
+          "media": 0.9439831472727529,
+          "ic_inf": 0.8951508620689655,
+          "ic_sup": 0.9848110465116279,
+          "n": 8
+        },
+        "omision_ponderada": {
+          "media": 0.2815684025013836,
+          "ic_inf": 0.1594847336687229,
+          "ic_sup": 0.41157746507962023,
+          "n": 8
+        },
+        "cobertura_ponderada": {
+          "media": 0.7184315974986164,
+          "ic_inf": 0.5884225349203798,
+          "ic_sup": 0.8405152663312772,
+          "n": 8
+        },
+        "alucinacion_ponderada_sens": {
+          "media": 0.07481984232547798,
+          "ic_inf": 0.020694905869324473,
+          "ic_sup": 0.13972935060377523,
+          "n": 8
+        },
+        "omision_ponderada_sens": {
+          "media": 0.3345468755444211,
+          "ic_inf": 0.19569060166886254,
+          "ic_sup": 0.48071507034734595,
+          "n": 8
+        },
+        "graves_invento": {
+          "media": 0.5,
+          "ic_inf": 0.125,
+          "ic_sup": 1.0,
+          "n": 8
+        },
+        "graves_omision": {
+          "media": 2.25,
+          "ic_inf": 0.75,
+          "ic_sup": 3.875,
+          "n": 8
+        },
+        "pred_vacias": 0
+      }
+    }
+  }
+}

@@ -15,8 +15,12 @@ Tres pasos:
                                              la de tablas más reciente del split.
 
 Muestra (configs/annotation.yaml): en cada subconjunto se eligen consultas al azar y cada
-una se anota con varios sistemas distintos; cada sistema sale una vez por subconjunto.
-Con 9 sistemas y 3 por consulta: 9 consultas, 27 notas.
+una se anota con varios sistemas distintos.
+- Sin `consultas_por_subconjunto`: cada sistema sale una vez por subconjunto
+  (con 9 sistemas y 3 por consulta: 9 consultas, 27 notas).
+- Con `consultas_por_subconjunto`: ese número de consultas en cada subconjunto, y los grupos
+  de sistemas se van turnando (con 2 sistemas, 2 por consulta y 3 consultas: 9 consultas,
+  18 notas; cada consulta con los 2 sistemas).
 
 T6 tiene tres secciones (columna `seccion`):
     acuerdo_anotadores   A frente a B: kappa (normal y ponderada), acuerdo y Spearman
@@ -55,14 +59,19 @@ def nombre_hoja(anotador: str) -> str:
 # 1. Elegir la muestra (funciones puras: se pueden probar sin ficheros)
 # ---------------------------------------------------------------------------
 def elegir_notas(ficheros_por_subconjunto: dict, experimentos: list[str], por_consulta: int,
-                 semilla: int) -> list[dict]:
+                 semilla: int, consultas_por_subconjunto: int | None = None) -> list[dict]:
     """Elige las consultas y reparte los sistemas. Devuelve una fila por nota a anotar.
 
     En cada subconjunto:
-      - se eligen n = nº de experimentos / por_consulta consultas al azar;
-      - se barajan los experimentos y se parten en n grupos de `por_consulta`;
-      - la consulta i se anota con los sistemas del grupo i.
-    Así cada sistema aparece exactamente una vez por subconjunto.
+      - se barajan los experimentos y se parten en g = nº de experimentos / por_consulta
+        grupos de `por_consulta`;
+      - se eligen n consultas al azar: n = `consultas_por_subconjunto`, o g si no se da;
+      - la consulta i se anota con los sistemas del grupo i % g (% = resto de la división:
+        los grupos se van turnando 0, 1, ..., g-1, 0, 1, ...).
+    Sin `consultas_por_subconjunto` (n = g), cada sistema aparece exactamente una vez por
+    subconjunto, como en el diseño original. Si n es múltiplo de g, cada sistema aparece
+    n / g veces por subconjunto. Con g = 1 (todos los sistemas en cada consulta), cada
+    consulta se anota con todos.
 
     random.Random(semilla) (de serie) es un generador de azar propio con semilla fija:
     la misma semilla da siempre la misma muestra. .sample(lista, n) elige n sin repetir.
@@ -72,16 +81,18 @@ def elegir_notas(ficheros_por_subconjunto: dict, experimentos: list[str], por_co
     """
     azar = random.Random(semilla)
     n_grupos = len(experimentos) // por_consulta
+    n_consultas = consultas_por_subconjunto or n_grupos
     notas = []
     for subconjunto, ficheros in ficheros_por_subconjunto.items():
         ficheros = sorted(ficheros)
-        if len(ficheros) < n_grupos:
+        if len(ficheros) < n_consultas:
             raise ValueError(f"El subconjunto {subconjunto} tiene {len(ficheros)} consultas; "
-                             f"hacen falta {n_grupos}.")
-        elegidos = azar.sample(ficheros, n_grupos)
+                             f"hacen falta {n_consultas}.")
+        elegidos = azar.sample(ficheros, n_consultas)
         mezclados = azar.sample(experimentos, len(experimentos))
         for i, fichero in enumerate(elegidos):
-            for experimento in mezclados[i * por_consulta:(i + 1) * por_consulta]:
+            grupo = i % n_grupos
+            for experimento in mezclados[grupo * por_consulta:(grupo + 1) * por_consulta]:
                 notas.append({"file": fichero, "subset": subconjunto, "experimento": experimento})
     return notas
 
@@ -106,17 +117,29 @@ def poner_codigos(notas: list[dict], semilla: int) -> list[dict]:
     return resultado
 
 
-def elegir_notas_entidades(notas: list[dict], n: int, semilla: int) -> list[str]:
+def elegir_notas_entidades(notas: list[dict], n: int, semilla: int,
+                           preferidas: set[str] | dict | None = None) -> list[str]:
     """Códigos de las n notas que llevan anotación de entidades, repartidas.
 
     Se recorren las notas en orden aleatorio y se acepta una si su sistema y su
     subconjunto no han llegado al máximo (n repartido a partes iguales, redondeando
     hacia arriba). Si con esos máximos no se llega a n, se completan sin límite.
+
+    `preferidas` (opcional): notas que se prueban antes que las demás. Puede ser un conjunto
+    de códigos, o un diccionario {código: prioridad} (p. ej. nº de errores que marcó el
+    juez): se prueban de mayor a menor prioridad. El reparto por sistema y subconjunto se
+    mantiene; solo cambia el orden en que se prueban.
     """
     import math
 
     azar = random.Random(semilla + 2)
     candidatas = azar.sample(notas, len(notas))
+    if preferidas:
+        # Un conjunto se convierte en diccionario con prioridad 1 para todas.
+        prioridad = preferidas if isinstance(preferidas, dict) else dict.fromkeys(preferidas, 1)
+        # .sort (de serie) es "estable": entre las que empatan, conserva el orden al azar.
+        # La clave es la prioridad en negativo: de mayor a menor (sin prioridad = 0, al final).
+        candidatas.sort(key=lambda nota: -prioridad.get(nota["codigo"], 0))
     max_sistema = math.ceil(n / len({x["experimento"] for x in notas}))
     max_subconjunto = math.ceil(n / len({x["subset"] for x in notas}))
     por_sistema, por_subconjunto, elegidas = {}, {}, []
@@ -139,6 +162,24 @@ def elegir_indices(total: int, maximo: int, semilla: int) -> list[int]:
     if total <= maximo:
         return list(range(total))
     return sorted(random.Random(semilla).sample(range(total), maximo))
+
+
+def elegir_indices_con_errores(veredictos: list[dict], maximo: int, semilla: int,
+                               estados_error: tuple = ("contradicted", "not_found")) -> list[int]:
+    """Hasta `maximo` posiciones de una nota: primero TODAS las que el juez marcó como error.
+
+    1. Errores = entidades con estado del juez en `estados_error` (contradicha o no encontrada).
+    2. Si hay más errores que `maximo`, se eligen `maximo` de ellos al azar.
+    3. Si hay menos, se completa al azar con el resto hasta `maximo`.
+    Se devuelven en el orden original de la nota, así en la hoja los errores no salen
+    juntos ni al principio (la anotación sigue siendo a ciegas).
+    """
+    azar = random.Random(semilla)
+    errores = [i for i, v in enumerate(veredictos) if v.get("status") in estados_error]
+    resto = [i for i, v in enumerate(veredictos) if v.get("status") not in estados_error]
+    if len(errores) >= maximo:
+        return sorted(azar.sample(errores, maximo))
+    return sorted(errores + azar.sample(resto, min(maximo - len(errores), len(resto))))
 
 
 def describir_entidad(entidad: dict) -> str:
@@ -323,7 +364,7 @@ def preparar_anotacion(cfg: dict, split: str = "test1", experimentos: list[str] 
     por_subconjunto = {s: [f for f, c in consultas.items() if c.subset == s]
                        for s in cfg["project"]["subconjuntos"]}
     notas = poner_codigos(elegir_notas(por_subconjunto, experimentos, opciones["sistemas_por_consulta"],
-                                       semilla), semilla)
+                                       semilla, opciones.get("consultas_por_subconjunto")), semilla)
     for nota in notas:
         nota["run_id"] = elegidas[nota["experimento"]]
 
@@ -346,7 +387,17 @@ def preparar_anotacion(cfg: dict, split: str = "test1", experimentos: list[str] 
         if detalle.get("e_gen") and detalle.get("v_gen_dialogo"):
             analisis[nota["codigo"]] = detalle
     validas = [n for n in notas if n["codigo"] in analisis]
-    con_entidades = set(elegir_notas_entidades(validas, min(opciones["notas_entidades"], len(validas)), semilla))
+    # priorizar_errores_juez (annotation.yaml): muestra enriquecida con errores del juez.
+    priorizar = opciones.get("priorizar_errores_juez", False)
+    estados_error = ("contradicted", "not_found")
+    # {código de nota: nº de entidades que el juez marcó como error}, solo las que tienen alguno.
+    con_error = {}
+    for codigo, detalle in analisis.items():
+        n_errores = sum(v.get("status") in estados_error for v in detalle["v_gen_dialogo"])
+        if n_errores:
+            con_error[codigo] = n_errores
+    con_entidades = set(elegir_notas_entidades(validas, min(opciones["notas_entidades"], len(validas)), semilla,
+                                               preferidas=con_error if priorizar else None))
 
     entidades = []
     for nota in notas:
@@ -354,8 +405,12 @@ def preparar_anotacion(cfg: dict, split: str = "test1", experimentos: list[str] 
         if not nota["entidades"]:
             continue
         detalle = analisis[nota["codigo"]]
-        indices = elegir_indices(len(detalle["e_gen"]), opciones["entidades_por_nota"],
-                                 semilla + int(nota["codigo"][1:]))
+        semilla_nota = semilla + int(nota["codigo"][1:])
+        if priorizar:
+            indices = elegir_indices_con_errores(detalle["v_gen_dialogo"], opciones["entidades_por_nota"],
+                                                 semilla_nota, estados_error)
+        else:
+            indices = elegir_indices(len(detalle["e_gen"]), opciones["entidades_por_nota"], semilla_nota)
         for numero, indice in enumerate(indices, start=1):
             veredicto = detalle["v_gen_dialogo"][indice]
             entidades.append({
@@ -576,8 +631,13 @@ def calcular_t6(cfg: dict, split: str = "test1", carpeta: Path | None = None) ->
 
     # --- 2. Juez (G-Eval) frente a la media humana ---
     automaticas = {}   # (codigo, "metrica.submetrica") -> valor
+    # Las medidas de P5 y, siempre, los 5 criterios de G-Eval y su media (para comparar el
+    # juez con los humanos criterio a criterio, estén o no en medidas_p5).
+    # dict.fromkeys (de serie) quita repetidas y conserva el orden.
+    medidas_a_cargar = list(dict.fromkeys(opciones["medidas_p5"]
+                                          + [f"geval.{c}" for c in criterios] + ["geval.media"]))
     for nota in notas:
-        for medida in opciones["medidas_p5"]:
+        for medida in medidas_a_cargar:
             metrica, submetrica = medida.split(".", 1)
             try:
                 por_nota = leer_por_nota(cfg, nota["run_id"], metrica)

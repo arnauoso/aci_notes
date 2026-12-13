@@ -12,6 +12,7 @@ from acinotes.annotation import (
     calcular_t6,
     describir_entidad,
     elegir_indices,
+    elegir_indices_con_errores,
     elegir_notas,
     elegir_notas_entidades,
     leer_hoja,
@@ -42,6 +43,63 @@ def test_cada_sistema_una_vez_por_subconjunto():
     assert [n["consulta"] for n in notas][:3] == ["C1", "C1", "C1"]
     # Misma semilla, misma muestra
     assert notas == poner_codigos(elegir_notas(ficheros, EXPERIMENTOS, 3, semilla=42), 42)
+
+
+def test_consultas_por_subconjunto_con_dos_sistemas():
+    """Diseño de 2026-12-11: E3 y E9, los 2 en cada consulta, 3 consultas por subconjunto."""
+    ficheros = {s: [f"D{i:03d}-{s}" for i in range(8)] for s in ("aci", "virtassist", "virtscribe")}
+    notas = poner_codigos(elegir_notas(ficheros, ["E3", "E9"], 2, semilla=42,
+                                       consultas_por_subconjunto=3), 42)
+    assert len(notas) == 18 and len({n["file"] for n in notas}) == 9           # 9 diálogos
+    for consulta in {n["consulta"] for n in notas}:
+        sistemas = sorted(n["experimento"] for n in notas if n["consulta"] == consulta)
+        assert sistemas == ["E3", "E9"]                                        # los 2 en cada una
+    for subconjunto in ficheros:
+        assert len({n["file"] for n in notas if n["subset"] == subconjunto}) == 3
+    entidades = elegir_notas_entidades(notas, 4, semilla=42)
+    sistemas = [next(n["experimento"] for n in notas if n["codigo"] == c) for c in entidades]
+    assert sorted(sistemas) == ["E3", "E3", "E9", "E9"]                        # 2 por sistema
+
+
+def test_grupos_se_turnan():
+    """4 sistemas de 2 en 2 y 4 consultas: cada sistema sale 2 veces por subconjunto."""
+    ficheros = {"aci": [f"D{i:03d}" for i in range(10)]}
+    notas = elegir_notas(ficheros, ["E1", "E2", "E3", "E4"], 2, semilla=1, consultas_por_subconjunto=4)
+    conteo = {e: [n["experimento"] for n in notas].count(e) for e in ["E1", "E2", "E3", "E4"]}
+    assert conteo == {"E1": 2, "E2": 2, "E3": 2, "E4": 2}
+
+
+def test_entran_todos_los_errores_del_juez():
+    veredictos = [{"status": "supported"}] * 30
+    veredictos = [dict(v) for v in veredictos]
+    for i in (3, 17, 25):
+        veredictos[i]["status"] = "not_found"
+    veredictos[9]["status"] = "contradicted"
+    indices = elegir_indices_con_errores(veredictos, 20, semilla=5)
+    assert len(indices) == 20 and indices == sorted(indices)
+    assert {3, 9, 17, 25} <= set(indices)                                     # todos los errores
+    # Más errores que el máximo: solo errores
+    todos_error = [{"status": "contradicted"}] * 25
+    assert len(elegir_indices_con_errores(todos_error, 20, semilla=5)) == 20
+    # Menos entidades que el máximo: todas
+    assert elegir_indices_con_errores(veredictos[:8], 20, semilla=5) == list(range(8))
+
+
+def test_notas_preferidas_primero():
+    ficheros = {s: [f"D{i:03d}-{s}" for i in range(8)] for s in ("aci", "virtassist", "virtscribe")}
+    notas = poner_codigos(elegir_notas(ficheros, ["E3", "E9"], 2, semilla=42,
+                                       consultas_por_subconjunto=3), 42)
+    # Las 4 primeras notas (2 consultas, los 2 sistemas) no son preferidas: no deben salir
+    no_preferidas = {"N01", "N02", "N03", "N04"}
+    preferidas = {n["codigo"] for n in notas} - no_preferidas
+    por_codigo = {n["codigo"]: n for n in notas}
+    for semilla in range(20):
+        elegidas = elegir_notas_entidades(notas, 4, semilla=semilla, preferidas=preferidas)
+        assert sorted(por_codigo[c]["experimento"] for c in elegidas) == ["E3", "E3", "E9", "E9"]
+        assert not set(elegidas) & no_preferidas                              # solo preferidas
+    # Con prioridades: la nota con más errores entra siempre
+    prioridades = {c: 1 for c in preferidas} | {"N10": 9}
+    assert "N10" in elegir_notas_entidades(notas, 4, semilla=3, preferidas=prioridades)
 
 
 def test_notas_de_entidades_repartidas():
@@ -123,6 +181,13 @@ def test_anotacion_de_principio_a_fin(cfg_con_datos_falsos, capsys):
     from acinotes.tables import generar_tablas
 
     cfg = cfg_con_datos_falsos
+    # Esta prueba usa el diseño original (3 sistemas por consulta, una consulta por grupo),
+    # sea cual sea el de annotation.yaml.
+    cfg["annotation"]["sistemas_por_consulta"] = 3
+    cfg["annotation"].pop("consultas_por_subconjunto", None)
+    cfg["annotation"]["notas_entidades"] = 10
+    cfg["annotation"]["entidades_por_nota"] = 15
+    cfg["annotation"]["priorizar_errores_juez"] = False
     (cfg["raiz"] / "configs" / "experiments" / "EX3.yaml").write_text(
         "id: EX3\nmodelo: modelo-prueba\nmodo: nothink\nestrategia: zero-shot\nk: 0\n"
         "lora: false\nsplits: [valid]\n", encoding="utf-8")
@@ -156,6 +221,11 @@ def test_anotacion_de_principio_a_fin(cfg_con_datos_falsos, capsys):
     assert secciones == {"acuerdo_anotadores", "juez_vs_humanos", "metricas_vs_humanos"}
     consistencia = next(f for f in t6 if f["seccion"] == "acuerdo_anotadores" and f["submetrica"] == "consistencia")
     assert consistencia["n"] == "7"                                           # 9 − 2 vacías
+    # El juez se compara con los humanos en los 5 criterios y la media, aunque medidas_p5
+    # solo incluya algunos (fallo corregido el 2026-12-12: antes salían con n = 0)
+    juez_geval = {f["submetrica"]: f for f in t6 if f["seccion"] == "juez_vs_humanos" and f["metrica"] == "geval"}
+    assert set(juez_geval) == set(cfg["judge_prompts"]["geval"]["criterios"]) | {"media"}
+    assert all(int(f["n"]) > 0 for f in juez_geval.values())
     p5 = [f for f in t6 if f["seccion"] == "metricas_vs_humanos"]
     assert {f["referencia_humana"] for f in p5} == {"media", "consistencia"}
     assert any(f["metrica"] == "rouge" and f["rho"] for f in p5)

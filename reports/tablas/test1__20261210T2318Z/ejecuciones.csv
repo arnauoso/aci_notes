@@ -1,0 +1,10 @@
+experimento,run_id
+E1,test1__zeroshot__qwen3.5-4b__k0-nothink-4bit__20261208T1610Z
+E2,test1__oneshot__qwen3.5-4b__k1-nothink-4bit__20261208T1645Z
+E3,test1__fewshot__qwen3.5-4b__k3-nothink-4bit__20261208T1724Z
+E4,test1__zeroshot__qwen3.5-4b__k0-think-4bit__20261208T1642Z
+E5,test1__fewshot__qwen3.5-4b__k3-think-4bit__20261208T2049Z
+E6,test1__lora__qwen3.5-4b__k0-nothink-4bit__20261208T1854Z
+E7,test1__zeroshot__gemini-pro__k0-default__20261208T1402Z
+E8,test1__oneshot__gemini-pro__k1-default__20261208T1448Z
+E9,test1__fewshot__gemini-pro__k3-default__20261208T1520Z

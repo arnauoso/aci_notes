@@ -1,0 +1,13 @@
+comparacion,fila,respaldada,inferida,contradicha,no encontrada
+A-B,respaldada,95,1,1,1
+A-B,inferida,18,2,0,0
+A-B,contradicha,1,0,0,0
+A-B,no encontrada,1,0,0,0
+juez-A,respaldada,96,18,1,0
+juez-A,inferida,0,0,0,0
+juez-A,contradicha,2,0,0,0
+juez-A,no encontrada,0,2,0,1
+juez-B,respaldada,110,3,1,1
+juez-B,inferida,0,0,0,0
+juez-B,contradicha,2,0,0,0
+juez-B,no encontrada,3,0,0,0

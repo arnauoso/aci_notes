@@ -1,0 +1,102 @@
+{
+  "split": "test1",
+  "fecha": "2026-12-10T23:18:53+00:00",
+  "ejecuciones": {
+    "E1": "test1__zeroshot__qwen3.5-4b__k0-nothink-4bit__20261208T1610Z",
+    "E2": "test1__oneshot__qwen3.5-4b__k1-nothink-4bit__20261208T1645Z",
+    "E3": "test1__fewshot__qwen3.5-4b__k3-nothink-4bit__20261208T1724Z",
+    "E4": "test1__zeroshot__qwen3.5-4b__k0-think-4bit__20261208T1642Z",
+    "E5": "test1__fewshot__qwen3.5-4b__k3-think-4bit__20261208T2049Z",
+    "E6": "test1__lora__qwen3.5-4b__k0-nothink-4bit__20261208T1854Z",
+    "E7": "test1__zeroshot__gemini-pro__k0-default__20261208T1402Z",
+    "E8": "test1__oneshot__gemini-pro__k1-default__20261208T1448Z",
+    "E9": "test1__fewshot__gemini-pro__k3-default__20261208T1520Z"
+  },
+  "sin_ejecucion": [],
+  "avisos": [],
+  "stats": {
+    "metricas": [
+      "rouge",
+      "bertscore",
+      "bleurt",
+      "length",
+      "geval",
+      "entities",
+      "entities_weighted"
+    ],
+    "correccion": "holm",
+    "alfa": 0.05,
+    "comparaciones": [
+      {
+        "pregunta": "P1",
+        "a": "E1",
+        "b": "E2"
+      },
+      {
+        "pregunta": "P1",
+        "a": "E1",
+        "b": "E3"
+      },
+      {
+        "pregunta": "P1",
+        "a": "E2",
+        "b": "E3"
+      },
+      {
+        "pregunta": "P1",
+        "a": "E7",
+        "b": "E8"
+      },
+      {
+        "pregunta": "P1",
+        "a": "E7",
+        "b": "E9"
+      },
+      {
+        "pregunta": "P1",
+        "a": "E8",
+        "b": "E9"
+      },
+      {
+        "pregunta": "P2",
+        "a": "E1",
+        "b": "E7"
+      },
+      {
+        "pregunta": "P2",
+        "a": "E2",
+        "b": "E8"
+      },
+      {
+        "pregunta": "P2",
+        "a": "E3",
+        "b": "E9"
+      },
+      {
+        "pregunta": "P3",
+        "a": "E1",
+        "b": "E4"
+      },
+      {
+        "pregunta": "P3",
+        "a": "E3",
+        "b": "E5"
+      },
+      {
+        "pregunta": "P4",
+        "a": "E3",
+        "b": "E6"
+      },
+      {
+        "pregunta": "P4",
+        "a": "E1",
+        "b": "E6"
+      }
+    ]
+  },
+  "resumen": {
+    "bootstrap_repeticiones": 1000,
+    "confianza": 0.95,
+    "semilla": 42
+  }
+}

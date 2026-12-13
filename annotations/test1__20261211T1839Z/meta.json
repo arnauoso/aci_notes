@@ -1,0 +1,54 @@
+{
+  "split": "test1",
+  "fecha": "2026-12-11T18:39:45+00:00",
+  "semilla": 42,
+  "ejecuciones": {
+    "E3": "test1__fewshot__qwen3.5-4b__k3-nothink-4bit__20261208T1724Z",
+    "E9": "test1__fewshot__gemini-pro__k3-default__20261208T1520Z"
+  },
+  "opciones": {
+    "experimentos": [
+      "E3",
+      "E9"
+    ],
+    "sistemas_por_consulta": 2,
+    "consultas_por_subconjunto": 3,
+    "notas_entidades": 6,
+    "entidades_por_nota": 20,
+    "priorizar_errores_juez": true,
+    "anotadores": [
+      "A",
+      "B"
+    ],
+    "bootstrap_repeticiones": 2000,
+    "estados": {
+      "supported": "respaldada",
+      "inferred": "inferida",
+      "contradicted": "contradicha",
+      "not_found": "no encontrada"
+    },
+    "gravedades": {
+      "major": "grave",
+      "minor": "leve"
+    },
+    "medidas_p5": [
+      "rouge.rouge1",
+      "rouge.rouge2",
+      "rouge.rougeLsum",
+      "bertscore.f1",
+      "bleurt.bleurt",
+      "length.ratio",
+      "geval.media",
+      "geval.consistencia",
+      "entities.fidelidad",
+      "entities.alucinacion",
+      "entities.recall",
+      "entities_weighted.alucinacion_ponderada",
+      "entities_weighted.omision_ponderada"
+    ],
+    "referencias_humanas": [
+      "media",
+      "consistencia"
+    ]
+  }
+}
